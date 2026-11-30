@@ -480,45 +480,68 @@ export async function resolveNativeAudioStream(youtubeId: string): Promise<strin
   const cached = getNativeCached(cacheKey);
   if (cached) return cached;
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X)',
-      },
-      body: JSON.stringify({
-        videoId: youtubeId,
-        context: {
-          client: {
-            clientName: 'IOS',
-            clientVersion: '19.29.1',
-            deviceMake: 'Apple',
-            deviceModel: 'iPhone16,2',
-            osName: 'iPhone',
-            osVersion: '17.5.1',
-            hl: 'en',
-            gl: 'US',
-          },
+  const clients = [
+    {
+      ua: 'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
+      context: {
+        client: {
+          clientName: 'ANDROID_VR',
+          clientVersion: '1.60.19',
+          androidSdkVersion: 32,
+          osName: 'Android',
+          osVersion: '12L',
+          hl: 'en',
+          gl: 'US',
         },
-      }),
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const data = await res.json();
-      const formats = data?.streamingData?.adaptiveFormats || [];
-      const audioFormat =
-        formats.find((f: any) => f.mimeType?.startsWith('audio/mp4') && f.url) ||
-        formats.find((f: any) => f.mimeType?.startsWith('audio/') && f.url);
-      if (audioFormat?.url) {
-        setNativeCached(cacheKey, audioFormat.url, 3600000);
-        return audioFormat.url;
+      },
+    },
+    {
+      ua: 'com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X)',
+      context: {
+        client: {
+          clientName: 'IOS',
+          clientVersion: '19.29.1',
+          deviceMake: 'Apple',
+          deviceModel: 'iPhone16,2',
+          osName: 'iPhone',
+          osVersion: '17.5.1',
+          hl: 'en',
+          gl: 'US',
+        },
+      },
+    },
+  ];
+
+  for (const cfg of clients) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': cfg.ua,
+        },
+        body: JSON.stringify({
+          videoId: youtubeId,
+          context: cfg.context,
+        }),
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const formats = data?.streamingData?.adaptiveFormats || [];
+        const audioFormat =
+          formats.find((f: any) => f.mimeType?.startsWith('audio/mp4') && f.url) ||
+          formats.find((f: any) => f.mimeType?.startsWith('audio/') && f.url);
+        if (audioFormat?.url) {
+          setNativeCached(cacheKey, audioFormat.url, 3600000);
+          return audioFormat.url;
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
   return null;
 }
 

@@ -53,35 +53,62 @@ function getOrCreateBlobUrl(id: string, blob: Blob): string {
   return url;
 }
 
-async function resolveNativeAudioDownloadUrl(track: Track): Promise<string | null> {
+interface ResolvedStream {
+  url: string;
+  headers?: Record<string, string>;
+}
+
+async function resolveNativeAudioDownloadUrl(track: Track): Promise<ResolvedStream | null> {
   let ytId = track.youtubeId;
   if (!ytId) {
     ytId = (await resolveYouTubeId(track.title, track.artist)) || undefined;
   }
+  if (!ytId) return null;
 
-  // 1. Try YouTube InnerTube iOS player API for direct audio stream
-  if (ytId) {
+  const innerTubeClients = [
+    {
+      ua: 'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
+      context: {
+        client: {
+          clientName: 'ANDROID_VR',
+          clientVersion: '1.60.19',
+          androidSdkVersion: 32,
+          osName: 'Android',
+          osVersion: '12L',
+          hl: 'en',
+          gl: 'US',
+        },
+      },
+    },
+    {
+      ua: 'com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X)',
+      context: {
+        client: {
+          clientName: 'IOS',
+          clientVersion: '19.29.1',
+          deviceMake: 'Apple',
+          deviceModel: 'iPhone16,2',
+          osName: 'iPhone',
+          osVersion: '17.5.1',
+          hl: 'en',
+          gl: 'US',
+        },
+      },
+    },
+  ];
+
+  // 1. Try YouTube InnerTube clients for full-length direct audio stream (matching User-Agent on fetch!)
+  for (const cfg of innerTubeClients) {
     try {
       const res = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X)',
+          'User-Agent': cfg.ua,
         },
         body: JSON.stringify({
           videoId: ytId,
-          context: {
-            client: {
-              clientName: 'IOS',
-              clientVersion: '19.29.1',
-              deviceMake: 'Apple',
-              deviceModel: 'iPhone16,2',
-              osName: 'iPhone',
-              osVersion: '17.5.1',
-              hl: 'en',
-              gl: 'US',
-            },
-          },
+          context: cfg.context,
         }),
       });
       if (res.ok) {
@@ -91,45 +118,45 @@ async function resolveNativeAudioDownloadUrl(track: Track): Promise<string | nul
           formats.find((f: any) => f.mimeType?.startsWith('audio/mp4') && f.url) ||
           formats.find((f: any) => f.mimeType?.startsWith('audio/') && f.url);
         if (audioFormat?.url) {
-          return audioFormat.url;
+          return { url: audioFormat.url, headers: { 'User-Agent': cfg.ua } };
         }
       }
     } catch {}
-
-    // 2. Fallback to Piped public audio stream API
-    const pipedInstances = [
-      'https://pipedapi.kavin.rocks',
-      'https://api.piped.private.coffee',
-    ];
-    for (const base of pipedInstances) {
-      try {
-        const pr = await fetch(`${base}/streams/${ytId}`);
-        if (pr.ok) {
-          const pData = await pr.json();
-          const streams = Array.isArray(pData?.audioStreams) ? pData.audioStreams : [];
-          const best = streams.find((s: any) => s.url) || null;
-          if (best?.url) return best.url;
-        }
-      } catch {}
-    }
   }
 
-  // 3. Fallback to track previewUrl or quick iTunes lookup
-  if (track.previewUrl && !track.previewUrl.startsWith('blob:')) {
-    return track.previewUrl;
-  }
-
-  try {
-    const itunesRes = await fetch(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(`${track.artist} ${track.title}`)}&entity=song&limit=1`
-    );
-    if (itunesRes.ok) {
-      const itunesData = await itunesRes.json();
-      if (itunesData?.results?.[0]?.previewUrl) {
-        return itunesData.results[0].previewUrl;
+  // 2. Try Piped public audio stream APIs
+  const pipedInstances = [
+    'https://pipedapi.kavin.rocks',
+    'https://api.piped.private.coffee',
+  ];
+  for (const base of pipedInstances) {
+    try {
+      const pr = await fetch(`${base}/streams/${ytId}`);
+      if (pr.ok) {
+        const pData = await pr.json();
+        const streams = Array.isArray(pData?.audioStreams) ? pData.audioStreams : [];
+        const best = streams.find((s: any) => s.mimeType?.includes('mp4') && s.url) || streams.find((s: any) => s.url);
+        if (best?.url) return { url: best.url };
       }
-    }
-  } catch {}
+    } catch {}
+  }
+
+  // 3. Try Invidious public APIs
+  const invidiousInstances = [
+    'https://inv.nadeko.net',
+    'https://invidious.nerdvpn.de',
+  ];
+  for (const base of invidiousInstances) {
+    try {
+      const ir = await fetch(`${base}/api/v1/videos/${ytId}`);
+      if (ir.ok) {
+        const iData = await ir.json();
+        const formats = Array.isArray(iData?.adaptiveFormats) ? iData.adaptiveFormats : [];
+        const audio = formats.find((f: any) => f.type?.startsWith('audio/') && f.url);
+        if (audio?.url) return { url: audio.url };
+      }
+    } catch {}
+  }
 
   return null;
 }
@@ -137,14 +164,16 @@ async function resolveNativeAudioDownloadUrl(track: Track): Promise<string | nul
 export async function saveOfflineTrack(track: Track): Promise<boolean> {
   if (isNative()) {
     try {
-      const streamUrl = await resolveNativeAudioDownloadUrl(track);
-      if (!streamUrl) return false;
+      const stream = await resolveNativeAudioDownloadUrl(track);
+      if (!stream) return false;
 
-      const audioRes = await fetch(streamUrl);
+      const audioRes = await fetch(stream.url, {
+        headers: stream.headers || {},
+      });
       if (!audioRes.ok) return false;
 
       const buf = await audioRes.arrayBuffer();
-      if (!buf || buf.byteLength < 1024) return false;
+      if (!buf || buf.byteLength < 100 * 1024) return false;
 
       const contentType = audioRes.headers.get('content-type') || 'audio/mp4';
       const blob = new Blob([buf], { type: contentType });

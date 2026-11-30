@@ -15,16 +15,22 @@ public class MainActivity extends BridgeActivity {
 
     public class NativeMediaBridge {
         @JavascriptInterface
-        public void startBackgroundPlayback(String title, String artist) {
-            BackgroundWebView.isMediaPlaying = true;
+        public void updatePlaybackState(String title, String artist, boolean playing) {
+            BackgroundWebView.isMediaPlaying = playing;
             Intent serviceIntent = new Intent(MainActivity.this, MediaPlaybackService.class);
             serviceIntent.putExtra(MediaPlaybackService.EXTRA_TITLE, title);
             serviceIntent.putExtra(MediaPlaybackService.EXTRA_ARTIST, artist);
+            serviceIntent.putExtra(MediaPlaybackService.EXTRA_IS_PLAYING, playing);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(serviceIntent);
             } else {
                 startService(serviceIntent);
             }
+        }
+
+        @JavascriptInterface
+        public void startBackgroundPlayback(String title, String artist) {
+            updatePlaybackState(title, artist, true);
         }
 
         @JavascriptInterface
@@ -48,6 +54,12 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         }
+
+        MediaPlaybackService.setActionListener(jsCommand -> runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                this.bridge.getWebView().evaluateJavascript(jsCommand, null);
+            }
+        }));
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebSettings settings = this.bridge.getWebView().getSettings();
@@ -73,5 +85,11 @@ public class MainActivity extends BridgeActivity {
             this.bridge.getWebView().onResume();
             this.bridge.getWebView().resumeTimers();
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        MediaPlaybackService.setActionListener(null);
+        super.onDestroy();
     }
 }

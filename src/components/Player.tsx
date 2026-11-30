@@ -86,6 +86,12 @@ export const Player: React.FC = () => {
   const playNextRef = useRef(playNext);
   playNextRef.current = playNext;
 
+  const playPreviousRef = useRef(playPrevious);
+  playPreviousRef.current = playPrevious;
+
+  const togglePlayRef = useRef(togglePlay);
+  togglePlayRef.current = togglePlay;
+
   const currentYoutubeIdRef = useRef(currentYoutubeId);
   currentYoutubeIdRef.current = currentYoutubeId;
 
@@ -104,8 +110,9 @@ export const Player: React.FC = () => {
 
   // Arka planda kesintisiz çalma dinleyicisi & Güvenlik kalp atışı
   useEffect(() => {
-    (window as any)._togglePlay = togglePlay;
+    (window as any)._togglePlay = () => togglePlayRef.current();
     (window as any)._playNext = () => playNextRef.current();
+    (window as any)._playPrevious = () => playPreviousRef.current();
     (window as any)._resumePlayback = () => {
       if (!userPausedRef.current && ytPlayerRef.current && typeof ytPlayerRef.current.playVideo === 'function') {
         ytPlayerRef.current.playVideo();
@@ -156,9 +163,15 @@ export const Player: React.FC = () => {
     const nativeBridge = (window as any).NotMusicNative;
     if (Capacitor.isNativePlatform() && nativeBridge) {
       try {
-        if (currentTrack && isPlaying) {
-          nativeBridge.startBackgroundPlayback(currentTrack.title, currentTrack.artist);
-        } else if (!isPlaying) {
+        if (currentTrack) {
+          if (typeof nativeBridge.updatePlaybackState === 'function') {
+            nativeBridge.updatePlaybackState(currentTrack.title, currentTrack.artist, isPlaying);
+          } else if (isPlaying) {
+            nativeBridge.startBackgroundPlayback(currentTrack.title, currentTrack.artist);
+          } else {
+            nativeBridge.stopBackgroundPlayback();
+          }
+        } else {
           nativeBridge.stopBackgroundPlayback();
         }
       } catch {}
