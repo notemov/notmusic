@@ -48,7 +48,7 @@ export type ViewType =
   | 'profile' 
   | 'settings';
 
-export type ThemeType = 'dark' | 'light' | 'cyberpunk' | 'spotify' | 'apple' | 'ocean';
+export type ThemeType = 'dark' | 'light' | 'cyberpunk' | 'spotify' | 'apple' | 'ocean' | 'violet' | 'sunset';
 
 export interface UserProfile {
   name: string;

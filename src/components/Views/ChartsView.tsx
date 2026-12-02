@@ -123,7 +123,7 @@ export const ChartsView: React.FC = () => {
       {/* Track List */}
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3 text-neutral-400">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
           <p className="text-sm">Listeler yükleniyor...</p>
         </div>
       ) : (

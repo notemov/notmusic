@@ -43,7 +43,7 @@ export const SearchView: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
         <div>
           <h2 className="text-2xl font-bold text-white flex items-center gap-2.5">
-            <Search className="w-6 h-6 text-emerald-400" />
+            <Search className="w-6 h-6 text-accent" />
             {searchQuery ? `"${searchQuery}" için Sonuçlar` : 'Müzik ve İçerik Ara'}
           </h2>
           <p className="text-xs text-neutral-400 mt-1">
@@ -79,7 +79,7 @@ export const SearchView: React.FC = () => {
       {/* Loading indicator */}
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3 text-neutral-400">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
           <p className="text-sm">Platformlar taranıyor...</p>
         </div>
       ) : tracks.length > 0 ? (
@@ -109,7 +109,7 @@ export const SearchView: React.FC = () => {
         /* Empty search recommendation cards */
         <div className="space-y-6 pt-6">
           <div className="flex items-center gap-2 text-sm font-semibold text-neutral-300">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
+            <Sparkles className="w-4 h-4 text-accent" />
             <span>Popüler Arama Önerileri</span>
           </div>
 
@@ -118,7 +118,7 @@ export const SearchView: React.FC = () => {
               <button
                 key={idx}
                 onClick={() => setSearchQuery(term)}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-emerald-500/30 text-xs font-medium text-neutral-300 hover:text-white transition-all duration-200"
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-accent/30 text-xs font-medium text-neutral-300 hover:text-white transition-all duration-200"
               >
                 {term}
               </button>

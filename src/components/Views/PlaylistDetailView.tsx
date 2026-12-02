@@ -24,7 +24,7 @@ export const PlaylistDetailView: React.FC = () => {
       <div className="p-8 text-center">
         <button
           onClick={() => setActiveView('library')}
-          className="text-xs text-emerald-400 hover:underline"
+          className="text-xs text-accent hover:underline"
         >
           ← Kitaplığa Dön
         </button>
@@ -83,7 +83,7 @@ export const PlaylistDetailView: React.FC = () => {
             <button
               onClick={handlePlayAll}
               disabled={selectedPlaylist.tracks.length === 0}
-              className="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-accent hover:brightness-110 text-on-accent text-xs font-bold flex items-center gap-2 shadow-lg shadow-accent/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-black" />
               <span>Çalma Listesini Başlat</span>
@@ -93,7 +93,7 @@ export const PlaylistDetailView: React.FC = () => {
               onClick={() => setShowAddSearch(!showAddSearch)}
               className="px-4 md:px-5 py-2.5 md:py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-2 border border-white/10 transition-all cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-emerald-400" />
+              <Plus className="w-4 h-4 text-accent" />
               <span>Listeye Şarkı Ekle</span>
             </button>
           </div>
@@ -111,13 +111,13 @@ export const PlaylistDetailView: React.FC = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Listeye eklemek istediğin şarkıyı veya sanatçıyı yaz..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs md:text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs md:text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-accent"
               />
             </div>
             <button
               type="submit"
               disabled={searching}
-              className="px-4 md:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold shrink-0 cursor-pointer"
+              className="px-4 md:px-5 py-2.5 rounded-xl bg-accent hover:brightness-110 text-on-accent text-xs font-bold shrink-0 cursor-pointer"
             >
               {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Ara'}
             </button>
@@ -147,8 +147,8 @@ export const PlaylistDetailView: React.FC = () => {
                       onClick={() => addTrackToPlaylist(selectedPlaylist.id, track)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
                         added
-                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-white text-black hover:bg-emerald-400'
+                          ? 'bg-accent/20 text-accent border border-accent/30'
+                          : 'bg-white text-black hover:brightness-110'
                       }`}
                     >
                       {added ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -185,7 +185,7 @@ export const PlaylistDetailView: React.FC = () => {
                   onClick={() => playTrack(track, selectedPlaylist.tracks)}
                   className={`group grid grid-cols-[1.75rem_1fr_auto] md:grid-cols-[3rem_1fr_1fr_4rem] gap-2 md:gap-0 items-center px-2.5 md:px-4 py-2.5 rounded-xl text-sm transition-all duration-150 cursor-pointer ${
                     isCurrent
-                      ? 'bg-emerald-500/10 text-emerald-400'
+                      ? 'bg-accent/10 text-accent'
                       : 'hover:bg-white/[0.05] text-neutral-300'
                   }`}
                 >
@@ -200,7 +200,7 @@ export const PlaylistDetailView: React.FC = () => {
                       className="w-10 h-10 rounded-lg object-cover flex-shrink-0 bg-neutral-900"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className={`font-semibold truncate ${isCurrent ? 'text-emerald-400' : 'text-white'}`}>
+                      <p className={`font-semibold truncate ${isCurrent ? 'text-accent' : 'text-white'}`}>
                         {track.title}
                       </p>
                       <p className="text-xs text-neutral-400 truncate">

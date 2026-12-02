@@ -52,7 +52,7 @@ export const LikedSongsView: React.FC = () => {
             <button
               onClick={handlePlayAll}
               disabled={likedTracks.length === 0}
-              className="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40"
+              className="px-6 py-3 rounded-full bg-accent hover:brightness-110 text-on-accent text-xs font-bold flex items-center gap-2 shadow-lg shadow-accent/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40"
             >
               <Play className="w-4 h-4 fill-black" />
               <span>Tümünü Çal</span>

@@ -19,6 +19,7 @@ export const Visualizer: React.FC = () => {
     let phase = 0;
     const barCount = 64;
     const heights = new Array(barCount).fill(10);
+    const accent = getComputedStyle(document.body).getPropertyValue('--accent-color').trim() || '#1ed98a';
 
     const render = () => {
       // Resize dynamically
@@ -53,7 +54,7 @@ export const Visualizer: React.FC = () => {
           const y = height / 2 - barH / 2;
 
           const grad = ctx.createLinearGradient(0, y, 0, y + barH);
-          grad.addColorStop(0, '#10b981'); // Emerald
+          grad.addColorStop(0, accent); // Tema rengi
           grad.addColorStop(0.5, '#ec4899'); // Pink
           grad.addColorStop(1, '#8b5cf6'); // Violet
 
@@ -72,9 +73,9 @@ export const Visualizer: React.FC = () => {
           ctx.lineTo(x, y);
         }
 
-        ctx.strokeStyle = '#10b981';
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 4;
-        ctx.shadowColor = '#10b981';
+        ctx.shadowColor = accent;
         ctx.shadowBlur = 15;
         ctx.stroke();
         ctx.shadowBlur = 0;
@@ -114,7 +115,7 @@ export const Visualizer: React.FC = () => {
   if (!isVisualizerOpen) return null;
 
   return (
-    <div className="fixed inset-0 top-16 bottom-24 bg-[#0a0a0f]/95 backdrop-blur-3xl z-30 flex flex-col items-center justify-between p-8 select-none">
+    <div className="fixed inset-0 top-16 md:top-[4.5rem] md:left-[18rem] md:right-2 md:rounded-b-2xl bottom-24 bg-base/95 backdrop-blur-3xl z-30 flex flex-col items-center justify-between p-8 select-none">
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between pb-4 border-b border-white/5">
         <div className="flex items-center gap-3">

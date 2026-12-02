@@ -30,7 +30,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
   const getSourceBadge = (source: string) => {
     if (source === 'spotify') {
       return (
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/30">
           Spotify
         </span>
       );
@@ -52,7 +52,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
   return (
     <div className="w-full">
       {/* Header */}
-      <div className="grid grid-cols-[1.75rem_1fr_auto] md:grid-cols-[3rem_1fr_1fr_7rem_4rem] gap-2 md:gap-0 px-2.5 md:px-4 py-2.5 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-white/5 select-none">
+      <div className="grid grid-cols-[1.75rem_1fr_auto] md:grid-cols-[3rem_1fr_1fr_7rem_auto] gap-2 md:gap-0 px-2.5 md:px-4 py-2 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider border-b border-white/[0.07] mb-2 select-none">
         <span>#</span>
         <span>Başlık</span>
         {showAlbum && <span className="hidden md:block">Albüm</span>}
@@ -63,7 +63,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
       </div>
 
       {/* Rows */}
-      <div className="divide-y divide-white/[0.02]">
+      <div className="space-y-0.5">
         {tracks.map((track, idx) => {
           const isCurrent = currentTrack?.id === track.id;
 
@@ -71,17 +71,25 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
             <div
               key={track.id}
               onClick={() => playTrack(track, tracks)}
-              className={`group grid grid-cols-[1.75rem_1fr_auto] md:grid-cols-[3rem_1fr_1fr_7rem_4rem] gap-2 md:gap-0 items-center px-2.5 md:px-4 py-2.5 rounded-xl text-sm transition-all duration-150 cursor-pointer ${
+              className={`group grid grid-cols-[1.75rem_1fr_auto] md:grid-cols-[3rem_1fr_1fr_7rem_auto] gap-2 md:gap-0 items-center px-2.5 md:px-4 py-2 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${
                 isCurrent
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                  : 'hover:bg-white/[0.05] text-neutral-300'
+                  ? 'bg-white/[0.08] text-accent'
+                  : 'hover:bg-white/[0.06] text-neutral-300'
               }`}
             >
               {/* Index or Play icon */}
               <div className="flex items-center">
-                <span className="text-neutral-500 group-hover:hidden w-6 text-center font-mono text-xs">
-                  {idx + 1}
-                </span>
+                {isCurrent && isPlaying ? (
+                  <span className="nm-eq group-hover:hidden w-6 justify-center">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                ) : (
+                  <span className={`group-hover:hidden w-6 text-center tabular-nums text-[13px] ${isCurrent ? 'text-accent' : 'text-neutral-500'}`}>
+                    {idx + 1}
+                  </span>
+                )}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -103,10 +111,10 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                 <img
                   src={track.coverUrl}
                   alt={track.title}
-                  className="w-10 h-10 rounded-lg object-cover flex-shrink-0 shadow-sm bg-neutral-900"
+                  className="w-10 h-10 rounded-md object-cover flex-shrink-0 shadow-md shadow-black/40 bg-neutral-900"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className={`font-medium truncate ${isCurrent ? 'text-emerald-400 font-semibold' : 'text-white'}`}>
+                  <p className={`font-semibold truncate ${isCurrent ? 'text-accent' : 'text-white'}`}>
                     {track.title}
                   </p>
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -136,7 +144,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                     setPickerTrack(track);
                   }}
                   title="Çalma Listesine Ekle"
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-neutral-400 hover:text-white md:opacity-0 md:group-hover:opacity-100 transition cursor-pointer"
                 >
                   <ListPlus className="w-3.5 h-3.5" />
                 </button>
@@ -154,7 +162,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                   }}
                   title="Çevrim Dışı İndir"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    downloadingId === track.id ? 'text-cyan-400 animate-pulse' : 'text-neutral-400 hover:text-cyan-400 hover:bg-cyan-500/10'
+                    downloadingId === track.id ? 'text-accent animate-pulse' : 'text-neutral-400 hover:text-white md:opacity-0 md:group-hover:opacity-100'
                   }`}
                 >
                   <DownloadCloud className="w-3.5 h-3.5" />
@@ -165,14 +173,14 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                     e.stopPropagation();
                     toggleLike(track);
                   }}
-                  className={`p-1.5 rounded-lg transition-opacity cursor-pointer ${
-                    isLiked(track.id) ? 'text-pink-500' : 'text-neutral-400 hover:text-white'
+                  className={`p-1.5 rounded-full transition cursor-pointer ${
+                    isLiked(track.id) ? 'text-accent' : 'text-neutral-400 hover:text-white md:opacity-0 md:group-hover:opacity-100'
                   }`}
                 >
-                  <Heart className={`w-3.5 h-3.5 ${isLiked(track.id) ? 'fill-pink-500' : ''}`} />
+                  <Heart className={`w-3.5 h-3.5 ${isLiked(track.id) ? 'fill-current' : ''}`} />
                 </button>
 
-                <span className="font-mono w-9 md:w-10 text-right hidden sm:inline">
+                <span className="tabular-nums w-9 md:w-12 text-right hidden sm:inline text-neutral-400">
                   {track.duration || '3:30'}
                 </span>
               </div>
@@ -189,12 +197,12 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#14141e] border border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4"
+            className="bg-elevated border border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4 nm-fade-up"
           >
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <ListPlus className="w-4 h-4 text-emerald-400" />
+                  <ListPlus className="w-4 h-4 text-accent" />
                   Çalma Listesine Ekle
                 </h3>
                 <p className="text-xs text-neutral-400 truncate mt-0.5">{pickerTrack.title}</p>
@@ -217,14 +225,14 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                       addTrackToPlaylist(pl.id, pickerTrack);
                       setPickerTrack(null);
                     }}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/5 hover:border-emerald-500/30 text-left transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-accent/15 border border-white/5 hover:border-accent/30 text-left transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-white truncate">{pl.name}</p>
                       <p className="text-[10px] text-neutral-400">{pl.tracks.length} parça</p>
                     </div>
                     {alreadyIn ? (
-                      <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <Check className="w-4 h-4 text-accent shrink-0" />
                     ) : (
                       <Plus className="w-4 h-4 text-neutral-400 shrink-0" />
                     )}
@@ -247,11 +255,11 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                 value={newPlName}
                 onChange={(e) => setNewPlName(e.target.value)}
                 placeholder="Yeni liste adı..."
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-accent"
               />
               <button
                 type="submit"
-                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-accent hover:brightness-110 text-on-accent text-xs font-bold cursor-pointer"
               >
                 Oluştur
               </button>

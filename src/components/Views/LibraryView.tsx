@@ -67,7 +67,7 @@ export const LibraryView: React.FC = () => {
             onClick={() => setActiveTab('playlists')}
             className={`flex items-center gap-2 px-3.5 md:px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
               activeTab === 'playlists'
-                ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20'
+                ? 'bg-accent text-on-accent shadow-lg shadow-accent/20'
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
@@ -119,13 +119,13 @@ export const LibraryView: React.FC = () => {
           onClick={() => setActiveTab('playlists')}
           className={`text-left p-3.5 md:p-5 rounded-2xl border transition-all cursor-pointer ${
             activeTab === 'playlists'
-              ? 'bg-gradient-to-br from-emerald-500/20 via-emerald-500/5 to-transparent border-emerald-500/30 shadow-lg shadow-emerald-500/10'
+              ? 'bg-gradient-to-br from-accent/20 via-accent/5 to-transparent border-accent/30 shadow-lg shadow-accent/10'
               : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/5'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
-            <Disc3 className="w-4 h-4 md:w-5 md:h-5 text-emerald-400" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400/80 hidden sm:inline">Koleksiyon</span>
+            <Disc3 className="w-4 h-4 md:w-5 md:h-5 text-accent" />
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-accent/80 hidden sm:inline">Koleksiyon</span>
           </div>
           <p className="text-xl md:text-2xl font-black text-white">{playlists.length}</p>
           <p className="text-[11px] text-neutral-400 truncate">Çalma Listesi</p>
@@ -189,7 +189,7 @@ export const LibraryView: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowModal(true)}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex items-center gap-2 shadow-md hover:scale-105 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-accent hover:brightness-110 text-on-accent text-xs font-bold flex items-center gap-2 shadow-md hover:scale-105 transition-all cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Yeni Liste Oluştur</span>
@@ -216,7 +216,7 @@ export const LibraryView: React.FC = () => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-bold text-sm text-white truncate group-hover:text-emerald-400 transition-colors">
+                  <h4 className="font-bold text-sm text-white truncate group-hover:text-accent transition-colors">
                     {pl.name}
                   </h4>
                   <p className="text-xs text-neutral-400 truncate mt-0.5">
@@ -246,9 +246,9 @@ export const LibraryView: React.FC = () => {
           {/* New Playlist Modal */}
           {showModal && (
             <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-[#14141e] border border-white/10 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+              <div className="bg-elevated border border-white/10 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FolderPlus className="w-5 h-5 text-emerald-400" />
+                  <FolderPlus className="w-5 h-5 text-accent" />
                   Yeni Çalma Listesi
                 </h3>
                 <form onSubmit={handleCreate} className="space-y-4">
@@ -258,7 +258,7 @@ export const LibraryView: React.FC = () => {
                     value={newPlName}
                     onChange={(e) => setNewPlName(e.target.value)}
                     placeholder="Örn: Gece Yolculuğu, Spor Motivasyon..."
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-accent"
                   />
                   <div className="flex gap-2 justify-end">
                     <button
@@ -270,7 +270,7 @@ export const LibraryView: React.FC = () => {
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black rounded-xl shadow-md transition-colors"
+                      className="px-5 py-2 text-xs font-bold bg-accent hover:brightness-110 text-on-accent rounded-xl shadow-md transition-colors"
                     >
                       Oluştur
                     </button>

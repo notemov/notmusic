@@ -30,7 +30,7 @@ export const HistoryView: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
         <div>
           <h2 className="text-3xl font-extrabold text-white flex items-center gap-2.5">
-            <History className="w-7 h-7 text-emerald-400" />
+            <History className="w-7 h-7 text-accent" />
             Dinleme Geçmişi
           </h2>
           <p className="text-xs text-neutral-400 mt-1">
@@ -42,7 +42,7 @@ export const HistoryView: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => playTrack(tracks[0], tracks)}
-              className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex items-center gap-2 shadow-md transition-all hover:scale-105"
+              className="px-5 py-2.5 rounded-full bg-accent hover:brightness-110 text-on-accent text-xs font-bold flex items-center gap-2 shadow-md transition-all hover:scale-105"
             >
               <Play className="w-4 h-4 fill-black" />
               <span>Geçmişi Sırayla Çal</span>
@@ -94,7 +94,7 @@ export const HistoryView: React.FC = () => {
                   onClick={() => playTrack(item.track, tracks)}
                   className={`group grid grid-cols-[3rem_1fr_1fr_10rem_4rem] items-center px-4 py-2.5 rounded-xl text-sm transition-all duration-150 cursor-pointer ${
                     isCurrent
-                      ? 'bg-emerald-500/10 text-emerald-400'
+                      ? 'bg-accent/10 text-accent'
                       : 'hover:bg-white/[0.05] text-neutral-300'
                   }`}
                 >
@@ -109,7 +109,7 @@ export const HistoryView: React.FC = () => {
                       className="w-10 h-10 rounded-lg object-cover bg-neutral-900 flex-shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className={`font-semibold truncate ${isCurrent ? 'text-emerald-400' : 'text-white'}`}>
+                      <p className={`font-semibold truncate ${isCurrent ? 'text-accent' : 'text-white'}`}>
                         {item.track.title}
                       </p>
                       <p className="text-xs text-neutral-400 truncate">

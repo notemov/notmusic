@@ -17,11 +17,11 @@ export const QueueDrawer: React.FC = () => {
   if (!isQueueOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-80 md:w-96 bg-[#0f0f18]/95 backdrop-blur-2xl border-l border-white/10 z-40 flex flex-col shadow-2xl select-none">
+    <div className="fixed inset-y-0 right-0 w-80 md:w-96 bg-surface/95 backdrop-blur-2xl border-l border-white/10 z-40 flex flex-col shadow-2xl select-none">
       {/* Header */}
       <div className="p-5 border-b border-white/5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Music2 className="w-4 h-4 text-emerald-400" />
+          <Music2 className="w-4 h-4 text-accent" />
           <h3 className="font-bold text-white text-sm">Çalma Sırası ({queue.length})</h3>
         </div>
 
@@ -50,10 +50,10 @@ export const QueueDrawer: React.FC = () => {
         {/* Currently Playing */}
         {currentTrack && (
           <div>
-            <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-accent uppercase tracking-wider">
               Şu An Çalıyor
             </span>
-            <div className="mt-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3">
+            <div className="mt-2 p-2.5 rounded-xl bg-accent/10 border border-accent/20 flex items-center gap-3">
               <img
                 src={currentTrack.coverUrl}
                 alt={currentTrack.title}

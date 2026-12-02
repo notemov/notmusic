@@ -47,7 +47,7 @@ export const RecommendationsView: React.FC = () => {
             <button
               onClick={handlePlayAll}
               disabled={recommendations.length === 0}
-              className="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-2 shadow-xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40"
+              className="px-6 py-3 rounded-full bg-accent hover:brightness-110 text-on-accent font-bold text-xs flex items-center gap-2 shadow-xl shadow-accent/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-40"
             >
               <Play className="w-4 h-4 fill-black" />
               <span>Sana Özel Listeyi Başlat</span>
@@ -68,7 +68,7 @@ export const RecommendationsView: React.FC = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Compass className="w-5 h-5 text-emerald-400" />
+            <Compass className="w-5 h-5 text-accent" />
             Önerilen Parçalar ({recommendations.length})
           </h3>
           <span className="text-xs text-neutral-400">
@@ -84,7 +84,7 @@ export const RecommendationsView: React.FC = () => {
             </p>
             <button
               onClick={() => setActiveView('home')}
-              className="text-xs text-emerald-400 hover:underline"
+              className="text-xs text-accent hover:underline"
             >
               Ana sayfadaki parçaları keşfet →
             </button>

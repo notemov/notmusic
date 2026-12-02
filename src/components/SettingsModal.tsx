@@ -28,9 +28,20 @@ export const SettingsModal: React.FC = () => {
 
   const [nameInput, setNameInput] = useState(appSettings.appName);
   const [customIconInput, setCustomIconInput] = useState('');
-  const [activeTab, setActiveTab] = useState<'app' | 'audio' | 'timer'>('app');
+  const [activeTab, setActiveTab] = useState<'look' | 'app' | 'audio' | 'timer'>('look');
 
   if (!isSettingsOpen) return null;
+
+  const themePresets: { id: ThemeType; name: string; desc: string; accent: string; bg: string }[] = [
+    { id: 'dark', name: 'Gece Yeşili', desc: 'Varsayılan', accent: '#1ed98a', bg: '#0e0e12' },
+    { id: 'ocean', name: 'Okyanus', desc: 'Serin mavi', accent: '#38bdf8', bg: '#08111b' },
+    { id: 'violet', name: 'Lavanta', desc: 'Yumuşak mor', accent: '#a78bfa', bg: '#0e0c17' },
+    { id: 'apple', name: 'Gül', desc: 'Sıcak pembe', accent: '#fb7185', bg: '#140a0e' },
+    { id: 'cyberpunk', name: 'Neon', desc: 'Canlı fuşya', accent: '#e879f9', bg: '#100819' },
+    { id: 'sunset', name: 'Gün Batımı', desc: 'Turuncu tonlar', accent: '#fb923c', bg: '#140d08' },
+    { id: 'spotify', name: 'Orman', desc: 'Doğal yeşil', accent: '#4ade80', bg: '#09120c' },
+  ];
+  const currentTheme = appSettings.theme === 'light' ? 'dark' : appSettings.theme;
 
   const iconPresets = [
     { id: 'neon-note', name: 'Zümrüt Nota' },
@@ -58,7 +69,7 @@ export const SettingsModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 select-none">
-      <div className="bg-[#12121c] border border-white/10 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-surface border border-white/10 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="p-6 border-b border-white/5 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -78,12 +89,22 @@ export const SettingsModal: React.FC = () => {
         </div>
 
         {/* Settings Navigation Tabs */}
-        <div className="flex border-b border-white/5 px-6 gap-2 bg-white/[0.02]">
+        <div className="flex border-b border-white/5 px-6 gap-2 bg-white/[0.02] overflow-x-auto no-scrollbar">
+          <button
+            onClick={() => setActiveTab('look')}
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all shrink-0 ${
+              activeTab === 'look'
+                ? 'border-accent text-white'
+                : 'border-transparent text-neutral-400 hover:text-white'
+            }`}
+          >
+            Görünüm
+          </button>
           <button
             onClick={() => setActiveTab('app')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'app'
-                ? 'border-emerald-400 text-white'
+                ? 'border-accent text-white'
                 : 'border-transparent text-neutral-400 hover:text-white'
             }`}
           >
@@ -93,7 +114,7 @@ export const SettingsModal: React.FC = () => {
             onClick={() => setActiveTab('audio')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'audio'
-                ? 'border-emerald-400 text-white'
+                ? 'border-accent text-white'
                 : 'border-transparent text-neutral-400 hover:text-white'
             }`}
           >
@@ -103,7 +124,7 @@ export const SettingsModal: React.FC = () => {
             onClick={() => setActiveTab('timer')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'timer'
-                ? 'border-emerald-400 text-white'
+                ? 'border-accent text-white'
                 : 'border-transparent text-neutral-400 hover:text-white'
             }`}
           >
@@ -113,6 +134,53 @@ export const SettingsModal: React.FC = () => {
 
         {/* Tab Content */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
+          {/* TAB 0: Appearance / Theme */}
+          {activeTab === 'look' && (
+            <div className="space-y-3">
+              <div>
+                <span className="text-xs font-bold text-white uppercase tracking-wider block">Renk Teması</span>
+                <p className="text-xs text-neutral-400 mt-1">
+                  Vurgu rengi ve arka plan tonu tüm uygulamaya anında uygulanır.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                {themePresets.map((th) => {
+                  const selected = currentTheme === th.id;
+                  return (
+                    <button
+                      key={th.id}
+                      onClick={() => updateSettings({ theme: th.id })}
+                      className={`relative text-left rounded-2xl p-3 border transition-all cursor-pointer ${
+                        selected ? 'border-accent ring-1 ring-accent' : 'border-white/[0.08] hover:border-white/25'
+                      }`}
+                      style={{ background: th.bg }}
+                    >
+                      {/* mini preview */}
+                      <div className="h-14 rounded-lg mb-3 p-2 flex gap-1.5 bg-black/30">
+                        <div className="w-5 rounded bg-white/10" />
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-3/4 rounded-full bg-white/20" />
+                          <div className="h-2 w-1/2 rounded-full bg-white/10" />
+                          <div className="h-3 w-8 rounded-full mt-1" style={{ background: th.accent }} />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full shrink-0" style={{ background: th.accent }} />
+                        <span className="text-xs font-bold text-white truncate">{th.name}</span>
+                      </div>
+                      <p className="text-[11px] text-neutral-400 mt-0.5">{th.desc}</p>
+                      {selected && (
+                        <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-accent text-on-accent flex items-center justify-center">
+                          <Check className="w-3 h-3" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* TAB 1: App Name & Icon Customization */}
           {activeTab === 'app' && (
             <div className="space-y-6">
@@ -130,11 +198,11 @@ export const SettingsModal: React.FC = () => {
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
                     placeholder="Uygulama adı (Örn: SoundVibe, JusteMusic)"
-                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accent"
                   />
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow-md transition-all"
+                    className="px-5 py-2 rounded-xl bg-accent hover:brightness-110 text-on-accent font-bold text-xs shadow-md transition-all"
                   >
                     Kaydet
                   </button>
@@ -159,14 +227,14 @@ export const SettingsModal: React.FC = () => {
                         onClick={() => updateSettings({ appIcon: preset.id })}
                         className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-3 ${
                           isSelected
-                            ? 'bg-emerald-500/15 border-emerald-500 text-white'
+                            ? 'bg-accent/15 border-accent text-white'
                             : 'bg-white/5 border-white/5 hover:border-white/20 text-neutral-300'
                         }`}
                       >
                         <div className="relative">
                           {/* Render preview with preset icon key */}
                           <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center">
-                            {preset.id === 'neon-note' && <div className="w-full h-full bg-emerald-500 rounded-lg" />}
+                            {preset.id === 'neon-note' && <div className="w-full h-full bg-accent rounded-lg" />}
                             {preset.id === 'vinyl-flame' && <div className="w-full h-full bg-orange-500 rounded-lg" />}
                             {preset.id === 'cosmic-sound' && <div className="w-full h-full bg-purple-500 rounded-lg" />}
                             {preset.id === 'cyber-headphones' && <div className="w-full h-full bg-cyan-500 rounded-lg" />}
@@ -177,7 +245,7 @@ export const SettingsModal: React.FC = () => {
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-semibold truncate">{preset.name}</p>
                         </div>
-                        {isSelected && <Check className="w-4 h-4 text-emerald-400" />}
+                        {isSelected && <Check className="w-4 h-4 text-accent" />}
                       </div>
                     );
                   })}
@@ -194,7 +262,7 @@ export const SettingsModal: React.FC = () => {
                       value={customIconInput}
                       onChange={(e) => setCustomIconInput(e.target.value)}
                       placeholder="https://.../logo.png"
-                      className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-accent"
                     />
                     <button
                       type="submit"
@@ -225,7 +293,7 @@ export const SettingsModal: React.FC = () => {
                         onClick={() => updateSettings({ audioQuality: q })}
                         className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition-colors ${
                           isSelected
-                            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400'
+                            ? 'bg-accent/15 border-accent text-accent'
                             : 'bg-white/5 border-white/5 hover:bg-white/10 text-neutral-300'
                         }`}
                       >
@@ -251,7 +319,7 @@ export const SettingsModal: React.FC = () => {
                         onClick={() => updateSettings({ equalizerPreset: eq })}
                         className={`p-2.5 rounded-xl border text-xs font-semibold transition-all ${
                           isSelected
-                            ? 'bg-emerald-500 text-black border-emerald-500 shadow-md'
+                            ? 'bg-accent text-on-accent border-accent shadow-md'
                             : 'bg-white/5 border-white/5 hover:bg-white/10 text-neutral-300'
                         }`}
                       >
@@ -272,8 +340,8 @@ export const SettingsModal: React.FC = () => {
               </p>
 
               {sleepTimerRemaining !== null && sleepTimerRemaining > 0 && (
-                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-1">
-                  <span className="text-xs text-emerald-400 font-semibold">Kapanmaya Kalan Süre:</span>
+                <div className="p-4 rounded-2xl bg-accent/10 border border-accent/20 text-center space-y-1">
+                  <span className="text-xs text-accent font-semibold">Kapanmaya Kalan Süre:</span>
                   <p className="text-2xl font-mono font-extrabold text-white">
                     {Math.floor(sleepTimerRemaining / 60)} dakika {sleepTimerRemaining % 60} saniye
                   </p>
@@ -285,9 +353,9 @@ export const SettingsModal: React.FC = () => {
                   <button
                     key={mins}
                     onClick={() => setSleepTimer(mins)}
-                    className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-emerald-500/30 text-center transition-all group"
+                    className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-accent/30 text-center transition-all group"
                   >
-                    <span className="text-lg font-bold text-white group-hover:text-emerald-400">
+                    <span className="text-lg font-bold text-white group-hover:text-accent">
                       {mins} dk
                     </span>
                     <span className="block text-[11px] text-neutral-500 mt-1">Sonra Durdur</span>

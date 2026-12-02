@@ -62,7 +62,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ avatar, size = 'md', cla
     case 'dj-cool':
     default:
       return (
-        <div className={`${sizeClasses[size]} bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md ${className}`}>
+        <div className={`${sizeClasses[size]} bg-gradient-to-tr from-accent to-teal-500 flex items-center justify-center text-white shadow-md ${className}`}>
           <Headphones className={iconSizes[size]} />
         </div>
       );

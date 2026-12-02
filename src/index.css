@@ -1,125 +1,296 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Tasarım token'ları: Tailwind renkleri tema değişkenlerine bağlanır.
+   bg-accent, text-accent, bg-accent/15, bg-surface, bg-base ... gibi
+   sınıflar seçili temaya göre otomatik renk alır.
+------------------------------------------------------------------- */
+@theme inline {
+  --color-accent: var(--accent-color);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--accent-contrast);
+  --color-base: var(--bg-base);
+  --color-sidebar: var(--bg-sidebar);
+  --color-panel: var(--bg-panel);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-muted: var(--text-muted);
+}
+
 @layer base {
   * {
     border-color: var(--border-color, rgba(255, 255, 255, 0.08));
   }
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
-    background-color: var(--bg-base, #09090d);
+    background-color: var(--bg-base, #08080b);
     color: var(--text-base, #ffffff);
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  ::selection {
+    background: var(--accent-color);
+    color: var(--accent-contrast);
   }
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, rgba(255, 255, 255, 0.15));
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, rgba(255, 255, 255, 0.3));
+  background: rgba(255, 255, 255, 0.25);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-/* Theme definitions */
+/* ------------------------------------------------------------------
+   Temalar
+------------------------------------------------------------------- */
+body,
 body[data-theme='dark'] {
-  --bg-base: #09090d;
-  --bg-sidebar: #0f0f15;
-  --bg-surface: #13131c;
+  --bg-base: #060608;
+  --bg-sidebar: #0e0e12;
+  --bg-panel: #0e0e12;
+  --bg-surface: #16161c;
+  --bg-elevated: #1e1e26;
   --bg-card: rgba(255, 255, 255, 0.03);
-  --bg-card-hover: rgba(255, 255, 255, 0.08);
-  --border-color: rgba(255, 255, 255, 0.08);
+  --bg-card-hover: rgba(255, 255, 255, 0.07);
+  --border-color: rgba(255, 255, 255, 0.07);
   --text-base: #ffffff;
-  --text-muted: #9ca3af;
-  --accent-color: #10b981;
-  --accent-glow: rgba(16, 185, 129, 0.25);
+  --text-muted: #a1a1aa;
+  --accent-color: #1ed98a;
+  --accent-soft: #6ef0b8;
+  --accent-contrast: #04120b;
+  --accent-glow: rgba(30, 217, 138, 0.28);
 }
 
+/* Açık tema eski sürümlerden kalan ayarlar için koyu temaya düşer */
 body[data-theme='light'] {
-  --bg-base: #f3f4f8;
-  --bg-sidebar: #eaebee;
-  --bg-surface: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f3f7;
-  --border-color: rgba(0, 0, 0, 0.08);
-  --text-base: #0f172a;
-  --text-muted: #64748b;
-  --accent-color: #059669;
-  --accent-glow: rgba(5, 150, 105, 0.25);
-}
-
-body[data-theme='cyberpunk'] {
-  --bg-base: #0c0414;
-  --bg-sidebar: #130722;
-  --bg-surface: #1c0a33;
-  --bg-card: rgba(244, 63, 94, 0.06);
-  --bg-card-hover: rgba(244, 63, 94, 0.14);
-  --border-color: rgba(244, 63, 94, 0.2);
-  --text-base: #fdf2f8;
-  --text-muted: #e879f9;
-  --accent-color: #f43f5e;
-  --accent-glow: rgba(244, 63, 94, 0.35);
-}
-
-body[data-theme='spotify'] {
-  --bg-base: #060e0a;
-  --bg-sidebar: #0a1811;
-  --bg-surface: #0f241a;
-  --bg-card: rgba(30, 215, 96, 0.05);
-  --bg-card-hover: rgba(30, 215, 96, 0.12);
-  --border-color: rgba(30, 215, 96, 0.18);
-  --text-base: #f0fdf4;
-  --text-muted: #86efac;
-  --accent-color: #1ed760;
-  --accent-glow: rgba(30, 215, 96, 0.3);
-}
-
-body[data-theme='apple'] {
-  --bg-base: #11070a;
-  --bg-sidebar: #1a0b10;
-  --bg-surface: #270f17;
-  --bg-card: rgba(251, 113, 133, 0.05);
-  --bg-card-hover: rgba(251, 113, 133, 0.12);
-  --border-color: rgba(251, 113, 133, 0.18);
-  --text-base: #fff1f2;
-  --text-muted: #fda4af;
-  --accent-color: #fb7185;
-  --accent-glow: rgba(251, 113, 133, 0.3);
+  --bg-base: #060608;
+  --bg-sidebar: #0e0e12;
+  --bg-panel: #0e0e12;
+  --bg-surface: #16161c;
+  --bg-elevated: #1e1e26;
+  --border-color: rgba(255, 255, 255, 0.07);
+  --text-base: #ffffff;
+  --text-muted: #a1a1aa;
+  --accent-color: #1ed98a;
+  --accent-soft: #6ef0b8;
+  --accent-contrast: #04120b;
+  --accent-glow: rgba(30, 217, 138, 0.28);
 }
 
 body[data-theme='ocean'] {
-  --bg-base: #040c14;
-  --bg-sidebar: #071524;
-  --bg-surface: #0a2036;
-  --bg-card: rgba(6, 182, 212, 0.05);
-  --bg-card-hover: rgba(6, 182, 212, 0.12);
-  --border-color: rgba(6, 182, 212, 0.18);
-  --text-base: #ecfeff;
-  --text-muted: #67e8f9;
-  --accent-color: #06b6d4;
-  --accent-glow: rgba(6, 182, 212, 0.3);
+  --bg-base: #03070c;
+  --bg-sidebar: #08111b;
+  --bg-panel: #08111b;
+  --bg-surface: #0e1a28;
+  --bg-elevated: #142335;
+  --border-color: rgba(125, 211, 252, 0.09);
+  --text-base: #f0f9ff;
+  --text-muted: #94a9bd;
+  --accent-color: #38bdf8;
+  --accent-soft: #7dd3fc;
+  --accent-contrast: #031421;
+  --accent-glow: rgba(56, 189, 248, 0.3);
 }
 
-/* Glassmorphism helpers */
+body[data-theme='apple'] {
+  --bg-base: #0a0507;
+  --bg-sidebar: #140a0e;
+  --bg-panel: #140a0e;
+  --bg-surface: #1f1016;
+  --bg-elevated: #2a161e;
+  --border-color: rgba(253, 164, 175, 0.09);
+  --text-base: #fff1f2;
+  --text-muted: #bba3a8;
+  --accent-color: #fb7185;
+  --accent-soft: #fda4af;
+  --accent-contrast: #2a050c;
+  --accent-glow: rgba(251, 113, 133, 0.3);
+}
+
+body[data-theme='cyberpunk'] {
+  --bg-base: #07030d;
+  --bg-sidebar: #100819;
+  --bg-panel: #100819;
+  --bg-surface: #190d27;
+  --bg-elevated: #221235;
+  --border-color: rgba(232, 121, 249, 0.1);
+  --text-base: #fdf4ff;
+  --text-muted: #b4a3c4;
+  --accent-color: #e879f9;
+  --accent-soft: #f0abfc;
+  --accent-contrast: #22062a;
+  --accent-glow: rgba(232, 121, 249, 0.32);
+}
+
+body[data-theme='spotify'] {
+  --bg-base: #040805;
+  --bg-sidebar: #09120c;
+  --bg-panel: #09120c;
+  --bg-surface: #0f1d13;
+  --bg-elevated: #15281b;
+  --border-color: rgba(134, 239, 172, 0.08);
+  --text-base: #f0fdf4;
+  --text-muted: #9cb5a3;
+  --accent-color: #4ade80;
+  --accent-soft: #86efac;
+  --accent-contrast: #03140a;
+  --accent-glow: rgba(74, 222, 128, 0.28);
+}
+
+body[data-theme='violet'] {
+  --bg-base: #06050b;
+  --bg-sidebar: #0e0c17;
+  --bg-panel: #0e0c17;
+  --bg-surface: #171424;
+  --bg-elevated: #201b31;
+  --border-color: rgba(196, 181, 253, 0.09);
+  --text-base: #f5f3ff;
+  --text-muted: #a9a3bd;
+  --accent-color: #a78bfa;
+  --accent-soft: #c4b5fd;
+  --accent-contrast: #12082b;
+  --accent-glow: rgba(167, 139, 250, 0.3);
+}
+
+body[data-theme='sunset'] {
+  --bg-base: #0a0604;
+  --bg-sidebar: #140d08;
+  --bg-panel: #140d08;
+  --bg-surface: #20150d;
+  --bg-elevated: #2b1d12;
+  --border-color: rgba(253, 186, 116, 0.09);
+  --text-base: #fff7ed;
+  --text-muted: #bfa996;
+  --accent-color: #fb923c;
+  --accent-soft: #fdba74;
+  --accent-contrast: #261003;
+  --accent-glow: rgba(251, 146, 60, 0.3);
+}
+
+/* ------------------------------------------------------------------
+   Bileşen yardımcıları
+------------------------------------------------------------------- */
 .glass-panel {
-  background: var(--bg-surface, rgba(19, 19, 28, 0.7));
+  background: color-mix(in oklab, var(--bg-surface) 85%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
 }
 
 .glass-dropdown {
-  background: var(--bg-surface, #14141e);
+  background: color-mix(in oklab, var(--bg-elevated) 94%, transparent);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Dolgulu kaydırıcı (ilerleme & ses). Doluluk oranı --val ile verilir. */
+.nm-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  --fill: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(
+    to right,
+    var(--fill) 0%,
+    var(--fill) var(--val, 0%),
+    rgba(255, 255, 255, 0.14) var(--val, 0%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  transition: height 0.15s ease;
+}
+.nm-range:hover,
+.nm-range:active {
+  --fill: var(--accent-color);
+  height: 6px;
+}
+.nm-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.nm-range:hover::-webkit-slider-thumb,
+.nm-range:active::-webkit-slider-thumb {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Çalan parça için mini ekolayzer animasyonu */
+.nm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.nm-eq span {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent-color);
+  animation: nm-eq-bounce 0.9s ease-in-out infinite;
+}
+.nm-eq span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.nm-eq span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.nm-eq.paused span {
+  animation-play-state: paused;
+}
+@keyframes nm-eq-bounce {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
+@keyframes nm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.nm-fade-up {
+  animation: nm-fade-up 0.35s ease-out both;
 }

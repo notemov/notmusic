@@ -21,7 +21,8 @@ import { DownloadsView } from './components/Views/DownloadsView';
 
 const MainApp: React.FC = () => {
   const { 
-    activeView, 
+    activeView,
+    currentTrack,
     toast,
     togglePlay, 
     toggleMute, 
@@ -117,41 +118,59 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-base)] text-[var(--text-base)]">
-      {/* Left Navigation Sidebar */}
-      <Sidebar />
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-base text-[var(--text-base)]">
+      {/* Upper area: sidebar + main panel (floating panels on desktop) */}
+      <div className="flex flex-1 min-h-0 md:gap-2 md:p-2 md:pb-0">
+        {/* Left Navigation Sidebar */}
+        <Sidebar />
 
-      {/* Main Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full relative">
-        {/* Top Navbar */}
-        <Navbar />
+        {/* Main Panel */}
+        <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden bg-panel md:rounded-2xl md:border md:border-white/[0.06]">
+          {/* Ambient glow taken from the current cover art */}
+          {currentTrack?.coverUrl && (
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden">
+              <div
+                className="absolute -inset-10 bg-cover bg-center blur-3xl opacity-25 scale-110 transition-[background-image] duration-700"
+                style={{ backgroundImage: `url(${currentTrack.coverUrl})` }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-panel/70 to-panel" />
+            </div>
+          )}
 
-        {/* Dynamic Content View with smooth scroll */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden relative">
-          {renderView()}
-        </main>
+          {/* Top Navbar */}
+          <Navbar />
 
-        {/* Functional Overlays, Modals & Drawers */}
-        <LyricsView />
-        <Visualizer />
-        <QueueDrawer />
-        <ProfileModal />
-        <SettingsModal />
-
-        {/* Floating Animated Toast Notification */}
-        {toast && (
-          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-emerald-500/95 text-black font-extrabold text-xs shadow-2xl backdrop-blur-md flex items-center gap-2 border border-emerald-400/40 pointer-events-none transition-all duration-300">
-            <CheckCircle2 className="w-4 h-4 text-black" />
-            <span>{toast}</span>
-          </div>
-        )}
-
-        {/* Bottom Unified Player */}
-        <Player />
-
-        {/* Mobile Bottom Navigation */}
-        <MobileBottomNav />
+          {/* Dynamic Content View with smooth scroll */}
+          <main className="flex-1 overflow-y-auto overflow-x-hidden relative">
+            <div key={activeView} className="nm-fade-up">
+              {renderView()}
+            </div>
+          </main>
+        </div>
       </div>
+
+      {/* Functional Overlays, Modals & Drawers */}
+      <LyricsView />
+      <Visualizer />
+      <QueueDrawer />
+      <ProfileModal />
+      <SettingsModal />
+
+      {/* Floating Animated Toast Notification */}
+      {toast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[60] pl-3 pr-5 py-2.5 rounded-full glass-dropdown text-white font-semibold text-xs flex items-center gap-2.5 pointer-events-none nm-fade-up">
+          <span className="w-6 h-6 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+          </span>
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* Bottom Unified Player (full width) */}
+      <Player />
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 };

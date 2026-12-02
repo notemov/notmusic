@@ -104,7 +104,7 @@ export const ProfileModal: React.FC = () => {
         
         {/* Header Bar */}
         <div className="p-6 pb-2 flex items-center justify-between shrink-0">
-          <span className="px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold tracking-wider uppercase">
+          <span className="px-3.5 py-1 rounded-full bg-accent/10 border border-accent/25 text-accent text-xs font-bold tracking-wider uppercase">
             {isEditing ? 'PROFİLİ DÜZENLE' : 'KULLANICI PROFİLİ'}
           </span>
           
@@ -124,7 +124,7 @@ export const ProfileModal: React.FC = () => {
             <form onSubmit={handleSave} className="space-y-5 pt-2">
               <div className="flex items-center justify-between pb-3 border-b border-white/5">
                 <div className="flex items-center gap-3.5">
-                  <UserAvatar avatar={selectedAvatar} size="lg" className="ring-2 ring-emerald-500/50 shadow-lg" />
+                  <UserAvatar avatar={selectedAvatar} size="lg" className="ring-2 ring-accent/50 shadow-lg" />
                   <div>
                     <h3 className="text-sm font-extrabold text-white">Profilini Özelleştir</h3>
                     <p className="text-xs text-neutral-400">Görünüm, biyografi ve Sana Özel öneriler için favori türünü seç</p>
@@ -153,7 +153,7 @@ export const ProfileModal: React.FC = () => {
                     onChange={(e) => setNameInput(e.target.value)}
                     placeholder="Kullanıcı adınız..."
                     maxLength={24}
-                    className="w-full bg-white/[0.04] border border-white/10 focus:border-emerald-500 focus:bg-white/[0.07] rounded-xl px-4 py-2.5 text-sm text-white font-medium outline-none transition-all placeholder-neutral-500"
+                    className="w-full bg-white/[0.04] border border-white/10 focus:border-accent focus:bg-white/[0.07] rounded-xl px-4 py-2.5 text-sm text-white font-medium outline-none transition-all placeholder-neutral-500"
                   />
                   <span className="absolute right-3 top-3 text-[10px] text-neutral-500 font-mono">
                     {nameInput.length}/24
@@ -173,7 +173,7 @@ export const ProfileModal: React.FC = () => {
                     onChange={(e) => setBioInput(e.target.value)}
                     placeholder="Müzik zevkinizden bahsedin..."
                     maxLength={60}
-                    className="w-full bg-white/[0.04] border border-white/10 focus:border-emerald-500 focus:bg-white/[0.07] rounded-xl px-4 py-2.5 text-sm text-white font-medium outline-none transition-all placeholder-neutral-500"
+                    className="w-full bg-white/[0.04] border border-white/10 focus:border-accent focus:bg-white/[0.07] rounded-xl px-4 py-2.5 text-sm text-white font-medium outline-none transition-all placeholder-neutral-500"
                   />
                   <span className="absolute right-3 top-3 text-[10px] text-neutral-500 font-mono">
                     {bioInput.length}/60
@@ -196,7 +196,7 @@ export const ProfileModal: React.FC = () => {
                         onClick={() => setSelectedAvatar(av.id)}
                         className={`p-2.5 rounded-2xl border transition-all flex items-center gap-2.5 text-left cursor-pointer ${
                           isSelected
-                            ? 'border-emerald-400 bg-emerald-500/15 shadow-md shadow-emerald-500/20 ring-1 ring-emerald-400'
+                            ? 'border-accent bg-accent/15 shadow-md shadow-accent/20 ring-1 ring-accent'
                             : 'border-white/5 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]'
                         }`}
                       >
@@ -206,7 +206,7 @@ export const ProfileModal: React.FC = () => {
                           <p className="text-[10px] text-neutral-400 truncate">{av.desc}</p>
                         </div>
                         {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
+                          <div className="w-4 h-4 rounded-full bg-accent flex items-center justify-center shrink-0">
                             <Check className="w-2.5 h-2.5 text-black stroke-[3]" />
                           </div>
                         )}
@@ -231,7 +231,7 @@ export const ProfileModal: React.FC = () => {
                         onClick={() => setGenreInput(g)}
                         className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/25 scale-105'
+                            ? 'bg-accent text-on-accent shadow-md shadow-accent/25 scale-105'
                             : 'bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-white/10'
                         }`}
                       >
@@ -253,7 +253,7 @@ export const ProfileModal: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-extrabold text-xs shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-accent to-teal-400 hover:from-accent hover:to-teal-300 text-black font-extrabold text-xs shadow-lg shadow-accent/25 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
                 >
                   <Check className="w-4 h-4" />
                   <span>Değişiklikleri Kaydet</span>
@@ -294,8 +294,8 @@ export const ProfileModal: React.FC = () => {
                   </p>
 
                   <div className="flex items-center gap-2 pt-3 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs">
-                      <Radio className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent font-bold text-xs">
+                      <Radio className="w-3.5 h-3.5 text-accent" />
                       <span>{userProfile.favoriteGenre || 'Türkçe Pop'}</span>
                     </span>
 
@@ -310,8 +310,8 @@ export const ProfileModal: React.FC = () => {
               {/* Stats Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                 <div className="p-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/5 transition-all text-center">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-1.5">
-                    <Music className="w-4 h-4 text-emerald-400" />
+                  <div className="w-8 h-8 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-1.5">
+                    <Music className="w-4 h-4 text-accent" />
                   </div>
                   <span className="text-xl font-black text-white">{historyItems.length}</span>
                   <p className="text-[10px] text-neutral-400 uppercase tracking-wider font-bold mt-0.5">DİNLENEN</p>

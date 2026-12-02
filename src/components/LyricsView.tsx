@@ -84,11 +84,11 @@ export const LyricsView: React.FC = () => {
   if (!isLyricsOpen) return null;
 
   return (
-    <div className="fixed inset-0 top-16 bottom-24 bg-[#0a0a0f]/95 backdrop-blur-3xl z-30 flex flex-col items-center justify-between p-8 select-none">
+    <div className="fixed inset-0 top-16 md:top-[4.5rem] md:left-[18rem] md:right-2 md:rounded-b-2xl bottom-24 bg-base/95 backdrop-blur-3xl z-30 flex flex-col items-center justify-between p-8 select-none">
       {/* Top Header */}
       <div className="w-full max-w-4xl flex items-center justify-between pb-4 border-b border-white/5">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
+          <div className="p-2 rounded-xl bg-accent/10 text-accent">
             <Mic2 className="w-5 h-5" />
           </div>
           <div>
@@ -114,7 +114,7 @@ export const LyricsView: React.FC = () => {
       >
         {isLoading ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-neutral-400">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-accent" />
             <p className="text-sm">Şarkı sözleri taranıyor...</p>
           </div>
         ) : syncedLines.length > 0 ? (
@@ -154,7 +154,7 @@ export const LyricsView: React.FC = () => {
 
       {/* Footer tip */}
       <div className="text-xs text-neutral-500 flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
         <span>Sözlere tıklayarak istediğin yere anında atlayabilirsin</span>
       </div>
     </div>

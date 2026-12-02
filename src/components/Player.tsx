@@ -369,28 +369,23 @@ export const Player: React.FC = () => {
     seekTo(seekVal);
   };
 
-  const sourceBadge = () => {
+  const sourceMeta = () => {
     if (!currentTrack) return null;
-    if (currentTrack.source === 'spotify') {
-      return (
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-          SPOTIFY
-        </span>
-      );
-    }
-    if (currentTrack.source === 'apple') {
-      return (
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-400 border border-pink-500/30">
-          APPLE MUSIC
-        </span>
-      );
-    }
-    return (
-      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">
-        YOUTUBE
-      </span>
-    );
+    if (currentTrack.source === 'spotify') return { label: 'Spotify', dot: 'bg-emerald-400' };
+    if (currentTrack.source === 'apple') return { label: 'Apple Music', dot: 'bg-pink-400' };
+    return { label: 'YouTube Music', dot: 'bg-red-400' };
   };
+
+  const shownTime = isSeeking ? seekVal : currentTime;
+  const progressPct = duration > 0 ? Math.min(100, (shownTime / duration) * 100) : 0;
+  const volumePct = (isMuted ? 0 : volume) * 100;
+
+  const toolBtn = (active: boolean) =>
+    `relative p-2 rounded-full transition-colors cursor-pointer ${
+      active ? 'text-accent' : 'text-neutral-400 hover:text-white'
+    }`;
+
+  const activeDot = <span className="absolute left-1/2 -translate-x-1/2 bottom-0 w-1 h-1 rounded-full bg-accent" />;
 
   return (
     <>
@@ -414,14 +409,14 @@ export const Player: React.FC = () => {
       {/* YouTube Video Window - Visually shown ONLY when YouTube video mode is active; hidden 1px audio engine otherwise */}
       <div
         style={showVideoWindow ? {} : { opacity: 0, pointerEvents: 'none', width: 1, height: 1 }}
-        className={`fixed z-30 transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-black flex flex-col ${
+        className={`fixed z-30 transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl shadow-black/70 border border-white/10 bg-black flex flex-col ${
           showVideoWindow
-            ? 'bottom-36 left-3 right-3 sm:left-auto sm:bottom-28 sm:right-6 sm:w-96 h-52 sm:h-60 opacity-100 scale-100 pointer-events-auto'
+            ? 'bottom-36 left-3 right-3 sm:left-auto sm:bottom-28 sm:right-6 sm:w-[26rem] h-52 sm:h-64 opacity-100 scale-100 pointer-events-auto'
             : 'bottom-0 right-0'
         }`}
       >
         {showVideoWindow && (
-          <div className="h-8 px-3 bg-[#101018] border-b border-white/10 flex items-center justify-between shrink-0">
+          <div className="h-9 px-3 bg-elevated border-b border-white/10 flex items-center justify-between shrink-0">
             <span className="text-[11px] font-bold text-red-400 flex items-center gap-1.5">
               <Tv className="w-3.5 h-3.5" />
               YouTube Video Modu
@@ -441,62 +436,68 @@ export const Player: React.FC = () => {
       </div>
 
       {/* Bottom Main Player Bar */}
-      <footer className="h-auto py-2 px-3 md:py-0 md:h-24 md:px-6 bg-[#0d0d14]/95 backdrop-blur-2xl border-t border-white/10 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-1.5 select-none z-40 relative">
+      <footer className="h-auto py-2 px-3 md:py-0 md:h-24 md:px-4 bg-base flex flex-wrap md:flex-nowrap items-center justify-between gap-y-1.5 select-none z-40 relative border-t border-white/[0.06] md:border-t-0">
         {/* Left Track Info */}
-        <div className="flex items-center gap-2.5 md:gap-4 w-[58%] md:w-1/4 md:min-w-[220px] min-w-0">
+        <div className="flex items-center gap-3 md:gap-3.5 w-[58%] md:w-[30%] md:min-w-[240px] min-w-0">
           {currentTrack ? (
             <>
-              <div className="relative group w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden flex-shrink-0 shadow-lg bg-neutral-900 border border-white/10">
+              <button
+                onClick={() => {
+                  const next = !isLyricsOpen;
+                  setIsLyricsOpen(next);
+                  if (next) setIsVisualizerOpen(false);
+                }}
+                title="Şarkı sözlerini aç"
+                className="relative group w-11 h-11 md:w-14 md:h-14 rounded-lg overflow-hidden flex-shrink-0 shadow-lg shadow-black/50 bg-neutral-900 cursor-pointer"
+              >
                 <img
                   src={currentTrack.coverUrl}
                   alt={currentTrack.title}
                   onError={(e) => {
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&auto=format&fit=crop&q=80';
                   }}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 {isLoadingTrack && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                    <Loader2 className="w-5 h-5 text-emerald-400 animate-spin" />
+                    <Loader2 className="w-5 h-5 text-accent animate-spin" />
                   </div>
                 )}
-              </div>
+              </button>
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-semibold text-white truncate">
-                    {currentTrack.title}
-                  </h4>
-                  {sourceBadge()}
-                </div>
-                <p className="text-xs text-neutral-400 truncate mt-0.5">
-                  {currentTrack.artist}
+              <div className="min-w-0 flex-1 md:flex-initial md:max-w-[60%]">
+                <h4 className="text-sm font-semibold text-white truncate hover:underline cursor-default">
+                  {currentTrack.title}
+                </h4>
+                <p className="text-xs text-neutral-400 truncate mt-0.5 flex items-center gap-1.5">
+                  <span className={`hidden md:inline-block w-1.5 h-1.5 rounded-full shrink-0 ${sourceMeta()?.dot}`} title={sourceMeta()?.label} />
+                  <span className="truncate">{currentTrack.artist}</span>
                 </p>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center shrink-0">
                 <button
                   onClick={() => toggleLike(currentTrack)}
                   className={`p-2 rounded-full transition-transform active:scale-125 cursor-pointer ${
                     isLiked(currentTrack.id)
-                      ? 'text-pink-500 hover:text-pink-400'
-                      : 'text-neutral-500 hover:text-white'
+                      ? 'text-accent'
+                      : 'text-neutral-400 hover:text-white'
                   }`}
                   title={isLiked(currentTrack.id) ? 'Beğenilenlerden Kaldır' : 'Beğen'}
                 >
                   <Heart
-                    className={`w-4 h-4 ${
-                      isLiked(currentTrack.id) ? 'fill-pink-500' : ''
+                    className={`w-[18px] h-[18px] ${
+                      isLiked(currentTrack.id) ? 'fill-current' : ''
                     }`}
                   />
                 </button>
 
                 <button
                   onClick={() => setShowPlaylistPicker(true)}
-                  className="p-1.5 md:p-2 rounded-full text-neutral-400 hover:text-emerald-400 transition-colors cursor-pointer"
+                  className="hidden md:inline-flex p-2 rounded-full text-neutral-400 hover:text-white transition-colors cursor-pointer"
                   title="Çalma Listesine Ekle"
                 >
-                  <ListPlus className="w-4 h-4" />
+                  <ListPlus className="w-[18px] h-[18px]" />
                 </button>
 
                 <button
@@ -506,45 +507,46 @@ export const Player: React.FC = () => {
                     if (ok) showToast(`"${currentTrack.title}" çevrim dışı indirildi!`);
                     else showToast(`"${currentTrack.title}" indirilemedi.`);
                   }}
-                  className="p-1.5 md:p-2 rounded-full text-neutral-400 hover:text-cyan-400 transition-colors cursor-pointer"
+                  className="p-2 rounded-full text-neutral-400 hover:text-white transition-colors cursor-pointer"
                   title="Şarkıyı Çevrim Dışı İndir"
                 >
-                  <DownloadCloud className="w-4 h-4" />
+                  <DownloadCloud className="w-[18px] h-[18px]" />
                 </button>
               </div>
             </>
           ) : (
             <div className="flex items-center gap-3 text-neutral-500">
-              <div className="w-11 h-11 md:w-14 md:h-14 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 md:w-14 md:h-14 rounded-lg bg-white/[0.05] flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5 text-neutral-600" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-neutral-400 truncate">Şarkı seçilmedi</p>
-                <p className="hidden sm:block text-[11px] text-neutral-600">Herhangi bir parçaya tıkla</p>
+                <p className="text-sm font-semibold text-neutral-300 truncate">Şarkı seçilmedi</p>
+                <p className="hidden sm:block text-xs text-neutral-500">Dinlemeye başlamak için bir parçaya tıkla</p>
               </div>
             </div>
           )}
         </div>
 
         {/* Center Controls & Timeline */}
-        <div className="flex flex-col items-center gap-1 md:gap-2 order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-2xl px-0 md:px-4">
+        <div className="flex flex-col items-center gap-1 md:gap-1.5 order-3 md:order-2 w-full md:w-[40%] md:max-w-[720px] px-0 md:px-4">
           {/* Action buttons */}
-          <div className="flex items-center gap-3 md:gap-5">
+          <div className="flex items-center gap-4 md:gap-5">
             <button
               onClick={toggleShuffle}
               title={`Karışık Çalma: ${isShuffle ? 'Açık' : 'Kapalı'}`}
-              className={`hidden sm:inline-flex p-1.5 rounded-lg transition-colors cursor-pointer ${
-                isShuffle ? 'text-emerald-400' : 'text-neutral-500 hover:text-white'
+              className={`hidden sm:inline-flex relative p-1.5 rounded-full transition-colors cursor-pointer ${
+                isShuffle ? 'text-accent' : 'text-neutral-400 hover:text-white'
               }`}
             >
-              <Shuffle className="w-4 h-4" />
+              <Shuffle className="w-[18px] h-[18px]" />
+              {isShuffle && <span className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-1 h-1 rounded-full bg-accent" />}
             </button>
 
             <button
               onClick={playPrevious}
               disabled={!currentTrack}
               title="Önceki Şarkı"
-              className="p-1.5 rounded-lg text-neutral-300 hover:text-white disabled:opacity-40 disabled:hover:text-neutral-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-neutral-300 hover:text-white disabled:opacity-40 disabled:hover:text-neutral-300 transition-colors cursor-pointer"
             >
               <SkipBack className="w-5 h-5 fill-current" />
             </button>
@@ -553,7 +555,7 @@ export const Player: React.FC = () => {
               onClick={togglePlay}
               disabled={!currentTrack}
               title={isPlaying ? 'Durdur (Boşluk)' : 'Oynat (Boşluk)'}
-              className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-white hover:scale-105 active:scale-95 text-black flex items-center justify-center shadow-lg shadow-white/10 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+              className="w-10 h-10 rounded-full bg-white hover:scale-105 active:scale-95 text-black flex items-center justify-center shadow-lg shadow-black/40 transition-transform duration-150 disabled:opacity-50 cursor-pointer"
             >
               {isLoadingTrack ? (
                 <Loader2 className="w-5 h-5 text-black animate-spin" />
@@ -568,7 +570,7 @@ export const Player: React.FC = () => {
               onClick={playNext}
               disabled={!currentTrack}
               title="Sonraki Şarkı"
-              className="p-1.5 rounded-lg text-neutral-300 hover:text-white disabled:opacity-40 disabled:hover:text-neutral-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-neutral-300 hover:text-white disabled:opacity-40 disabled:hover:text-neutral-300 transition-colors cursor-pointer"
             >
               <SkipForward className="w-5 h-5 fill-current" />
             </button>
@@ -576,45 +578,47 @@ export const Player: React.FC = () => {
             <button
               onClick={cycleRepeatMode}
               title={`Tekrar: ${repeatMode}`}
-              className={`hidden sm:inline-flex p-1.5 rounded-lg transition-colors cursor-pointer ${
+              className={`hidden sm:inline-flex relative p-1.5 rounded-full transition-colors cursor-pointer ${
                 repeatMode !== 'off'
-                  ? 'text-emerald-400'
-                  : 'text-neutral-500 hover:text-white'
+                  ? 'text-accent'
+                  : 'text-neutral-400 hover:text-white'
               }`}
             >
               {repeatMode === 'one' ? (
-                <Repeat1 className="w-4 h-4" />
+                <Repeat1 className="w-[18px] h-[18px]" />
               ) : (
-                <Repeat className="w-4 h-4" />
+                <Repeat className="w-[18px] h-[18px]" />
               )}
+              {repeatMode !== 'off' && <span className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-1 h-1 rounded-full bg-accent" />}
             </button>
           </div>
 
           {/* Timeline Bar */}
-          <div className="w-full flex items-center gap-3">
-            <span className="text-[11px] font-mono text-neutral-500 w-10 text-right">
-              {formatTime(isSeeking ? seekVal : currentTime)}
+          <div className="flex w-full items-center gap-2.5">
+            <span className="text-[11px] tabular-nums text-neutral-400 w-10 text-right">
+              {formatTime(shownTime)}
             </span>
-            <div className="relative flex-1 flex items-center group py-1">
+            <div className="relative flex-1 flex items-center h-4">
               <input
                 type="range"
                 min={0}
                 max={duration || 100}
-                value={isSeeking ? seekVal : currentTime}
+                value={shownTime}
                 onChange={handleSeekChange}
                 onMouseUp={handleSeekEnd}
                 onTouchEnd={handleSeekEnd}
-                className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-400 group-hover:h-2 transition-all duration-150"
+                style={{ ['--val' as any]: `${progressPct}%` }}
+                className="nm-range"
               />
             </div>
-            <span className="text-[11px] font-mono text-neutral-500 w-10">
+            <span className="text-[11px] tabular-nums text-neutral-400 w-10">
               {formatTime(duration)}
             </span>
           </div>
         </div>
 
         {/* Right Volume & Functional Tools */}
-        <div className="flex items-center justify-end gap-1 md:gap-2.5 order-2 md:order-3 w-[42%] md:w-1/4 md:min-w-[230px]">
+        <div className="flex items-center justify-end gap-0.5 md:gap-1 order-2 md:order-3 w-[42%] md:w-[30%] md:min-w-[240px]">
           {/* Lyrics Toggle */}
           <button
             onClick={() => {
@@ -623,11 +627,10 @@ export const Player: React.FC = () => {
               if (next) setIsVisualizerOpen(false);
             }}
             title="Canlı Şarkı Sözleri"
-            className={`p-2 rounded-lg transition-colors cursor-pointer ${
-              isLyricsOpen ? 'text-emerald-400 bg-emerald-500/15' : 'text-neutral-400 hover:text-white'
-            }`}
+            className={toolBtn(isLyricsOpen)}
           >
-            <Mic2 className="w-4 h-4" />
+            <Mic2 className="w-[18px] h-[18px]" />
+            {isLyricsOpen && activeDot}
           </button>
 
           {/* Visualizer Toggle */}
@@ -638,11 +641,10 @@ export const Player: React.FC = () => {
               if (next) setIsLyricsOpen(false);
             }}
             title="Ses Spektrum Görselleştirici"
-            className={`p-2 rounded-lg transition-colors cursor-pointer ${
-              isVisualizerOpen ? 'text-violet-400 bg-violet-500/15' : 'text-neutral-400 hover:text-white'
-            }`}
+            className={toolBtn(isVisualizerOpen)}
           >
-            <Activity className="w-4 h-4" />
+            <Activity className="w-[18px] h-[18px]" />
+            {isVisualizerOpen && activeDot}
           </button>
 
           {/* Video Toggle - Strictly only available on YouTube tracks & non-Spotify/Apple tabs */}
@@ -650,11 +652,10 @@ export const Player: React.FC = () => {
             <button
               onClick={() => setIsVideoOpen(!isVideoOpen)}
               title="YouTube Video Modu"
-              className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                isVideoOpen ? 'text-red-400 bg-red-500/15' : 'text-neutral-400 hover:text-white'
-              }`}
+              className={toolBtn(isVideoOpen)}
             >
-              <Tv className="w-4 h-4" />
+              <Tv className="w-[18px] h-[18px]" />
+              {isVideoOpen && activeDot}
             </button>
           )}
 
@@ -662,42 +663,44 @@ export const Player: React.FC = () => {
           <button
             onClick={() => setIsQueueOpen(!isQueueOpen)}
             title="Çalma Sırası"
-            className={`relative p-2 rounded-lg transition-colors cursor-pointer ${
-              isQueueOpen ? 'text-emerald-400 bg-emerald-500/10' : 'text-neutral-400 hover:text-white'
-            }`}
+            className={toolBtn(isQueueOpen)}
           >
-            <ListMusic className="w-4 h-4" />
+            <ListMusic className="w-[18px] h-[18px]" />
             {queue.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-black text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute top-0 right-0 min-w-4 h-4 px-1 rounded-full bg-accent text-on-accent text-[9px] font-bold flex items-center justify-center">
                 {queue.length}
               </span>
             )}
+            {isQueueOpen && activeDot}
           </button>
 
           {/* Volume Control */}
-          <div className="hidden md:flex items-center gap-2 group pl-1">
+          <div className="hidden md:flex items-center gap-2 pl-1">
             <button
               onClick={toggleMute}
-              className="text-neutral-400 hover:text-white cursor-pointer"
+              className="p-2 rounded-full text-neutral-400 hover:text-white cursor-pointer"
               title={isMuted ? 'Sesi Aç' : 'Sesi Kapat (M)'}
             >
               {isMuted || volume === 0 ? (
-                <VolumeX className="w-4 h-4 text-rose-400" />
+                <VolumeX className="w-[18px] h-[18px]" />
               ) : volume < 0.5 ? (
-                <Volume1 className="w-4 h-4" />
+                <Volume1 className="w-[18px] h-[18px]" />
               ) : (
-                <Volume2 className="w-4 h-4" />
+                <Volume2 className="w-[18px] h-[18px]" />
               )}
             </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={isMuted ? 0 : volume}
-              onChange={e => setVolume(Number(e.target.value))}
-              className="w-20 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-400 group-hover:h-1.5 transition-all"
-            />
+            <div className="w-24 flex items-center h-4">
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={isMuted ? 0 : volume}
+                onChange={e => setVolume(Number(e.target.value))}
+                style={{ ['--val' as any]: `${volumePct}%` }}
+                className="nm-range"
+              />
+            </div>
           </div>
         </div>
       </footer>
@@ -710,12 +713,12 @@ export const Player: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#14141e] border border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4"
+            className="bg-elevated border border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4 nm-fade-up"
           >
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <ListPlus className="w-4 h-4 text-emerald-400" />
+                  <ListPlus className="w-4 h-4 text-accent" />
                   Çalma Listesine Ekle
                 </h3>
                 <p className="text-xs text-neutral-400 truncate mt-0.5">{currentTrack.title}</p>
@@ -738,14 +741,14 @@ export const Player: React.FC = () => {
                       addTrackToPlaylist(pl.id, currentTrack);
                       setShowPlaylistPicker(false);
                     }}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/5 hover:border-emerald-500/30 text-left transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-accent/15 border border-white/5 hover:border-accent/30 text-left transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-white truncate">{pl.name}</p>
                       <p className="text-[10px] text-neutral-400">{pl.tracks.length} parça</p>
                     </div>
                     {alreadyIn ? (
-                      <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <Check className="w-4 h-4 text-accent shrink-0" />
                     ) : (
                       <Plus className="w-4 h-4 text-neutral-400 shrink-0" />
                     )}
@@ -768,11 +771,11 @@ export const Player: React.FC = () => {
                 value={newPlName}
                 onChange={(e) => setNewPlName(e.target.value)}
                 placeholder="Yeni liste adı..."
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-accent"
               />
               <button
                 type="submit"
-                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-accent hover:brightness-110 text-on-accent text-xs font-bold cursor-pointer"
               >
                 Oluştur
               </button>
