@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { usePlayer } from '../context/PlayerContext';
-import { saveOfflineTrack } from '../services/offlineStorage';
+import { saveOfflineTrack, getLastDownloadError } from '../services/offlineStorage';
 
 declare global {
   interface Window {
@@ -505,7 +505,7 @@ export const Player: React.FC = () => {
                     showToast(`"${currentTrack.title}" indiriliyor...`);
                     const ok = await saveOfflineTrack(currentTrack);
                     if (ok) showToast(`"${currentTrack.title}" çevrim dışı indirildi!`);
-                    else showToast(`"${currentTrack.title}" indirilemedi.`);
+                    else showToast(`"${currentTrack.title}" indirilemedi${getLastDownloadError() ? `: ${getLastDownloadError()!.slice(0, 120)}` : "."}`);
                   }}
                   className="p-2 rounded-full text-neutral-400 hover:text-white transition-colors cursor-pointer"
                   title="Şarkıyı Çevrim Dışı İndir"

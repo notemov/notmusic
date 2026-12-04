@@ -2,7 +2,7 @@ import React from 'react';
 import { Play, Pause, Heart, Clock, Plus, ListPlus, DownloadCloud, Check, X } from 'lucide-react';
 import { Track } from '../types';
 import { usePlayer } from '../context/PlayerContext';
-import { saveOfflineTrack } from '../services/offlineStorage';
+import { saveOfflineTrack, getLastDownloadError } from '../services/offlineStorage';
 
 interface TrackListProps {
   tracks: Track[];
@@ -158,7 +158,7 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, showAlbum = true }
                     const ok = await saveOfflineTrack(track);
                     setDownloadingId(null);
                     if (ok) showToast(`"${track.title}" çevrim dışı indirildi!`);
-                    else showToast(`"${track.title}" indirilemedi.`);
+                    else showToast(`"${track.title}" indirilemedi${getLastDownloadError() ? `: ${getLastDownloadError()!.slice(0, 120)}` : "."}`);
                   }}
                   title="Çevrim Dışı İndir"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${

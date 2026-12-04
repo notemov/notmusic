@@ -22,7 +22,17 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Iterator;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
+
+import org.schabi.newpipe.extractor.MediaFormat;
+import org.schabi.newpipe.extractor.NewPipe;
+import org.schabi.newpipe.extractor.ServiceList;
+import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper;
+import org.schabi.newpipe.extractor.stream.AudioStream;
+import org.schabi.newpipe.extractor.stream.AudioTrackType;
+import org.schabi.newpipe.extractor.stream.DeliveryMethod;
+import org.schabi.newpipe.extractor.stream.StreamInfo;
 import java.util.concurrent.Executors;
 
 /**
@@ -60,22 +70,121 @@ public class OfflineDownloaderPlugin extends Plugin {
         return "m4a";
     }
 
+    private static boolean newPipeReady = false;
+
+    private static synchronized void ensureNewPipe() {
+        if (!newPipeReady) {
+            NewPipe.init(NewPipeHttp.get());
+            newPipeReady = true;
+        }
+    }
+
+    /** Picks the best progressive audio-only stream (original language, m4a preferred). */
+    private static AudioStream pickAudio(List<AudioStream> streams) {
+        AudioStream best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (AudioStream s : streams) {
+            if (s.getDeliveryMethod() != DeliveryMethod.PROGRESSIVE_HTTP || !s.isUrl()) continue;
+            int score = Math.max(0, s.getAverageBitrate());
+            if (s.getFormat() == MediaFormat.M4A) score += 100000; // plays everywhere
+            AudioTrackType type = s.getAudioTrackType();
+            if (type != null && type != AudioTrackType.ORIGINAL) score -= 1000000; // dubbed/descriptive
+            if (score > bestScore) {
+                bestScore = score;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** Resolves a YouTube video to a direct audio URL plus the headers YouTube expects for it. */
+    static String[] resolveYouTubeAudio(String videoId, JSObject headersOut) throws Exception {
+        ensureNewPipe();
+        StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube,
+                "https://www.youtube.com/watch?v=" + videoId);
+        AudioStream s = pickAudio(info.getAudioStreams());
+        if (s == null) throw new IOException("no audio stream");
+        String url = s.getContent();
+        if (YoutubeParsingHelper.isVisionOsStreamingUrl(url)) {
+            headersOut.put("User-Agent", YoutubeParsingHelper.getVisionOsUserAgent(null));
+        } else {
+            headersOut.put("User-Agent", NewPipeHttp.USER_AGENT);
+        }
+        if (YoutubeParsingHelper.isWebStreamingUrl(url)) {
+            headersOut.put("Origin", "https://www.youtube.com");
+            headersOut.put("Referer", "https://www.youtube.com/");
+        }
+        MediaFormat f = s.getFormat();
+        return new String[] { url, f != null ? f.getMimeType() : "audio/mp4" };
+    }
+
+    @PluginMethod
+    public void resolveAudio(PluginCall call) {
+        final String videoId = call.getString("videoId");
+        if (videoId == null) {
+            call.reject("videoId is required");
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                JSObject headers = new JSObject();
+                String[] r = resolveYouTubeAudio(videoId, headers);
+                JSObject ret = new JSObject();
+                ret.put("url", r[0]);
+                ret.put("mimeType", r[1]);
+                ret.put("headers", headers);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("resolve failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            }
+        });
+    }
+
     @PluginMethod
     public void download(PluginCall call) {
-        final String url = call.getString("url");
+        final String videoId = call.getString("videoId");
+        final String fallbackUrl = call.getString("url");
         final String id = call.getString("id");
-        if (url == null || id == null) {
-            call.reject("url and id are required");
+        if ((fallbackUrl == null && videoId == null) || id == null) {
+            call.reject("url or videoId, and id are required");
             return;
         }
         final String displayName = safeName(call.getString("displayName", id));
         final boolean exportPublic = call.getBoolean("exportPublic", true);
-        final JSObject headers = call.getObject("headers", new JSObject());
+        final JSObject fallbackHeaders = call.getObject("headers", new JSObject());
 
         executor.execute(() -> {
             File tmp = new File(offlineDir(), safeName(id) + ".part");
+            StringBuilder errors = new StringBuilder();
             try {
-                String mime = downloadToFile(url, headers, tmp);
+                String mime = null;
+
+                // 1) NewPipeExtractor (handles YouTube's current player/signature changes)
+                if (videoId != null) {
+                    try {
+                        JSObject h = new JSObject();
+                        String[] r = resolveYouTubeAudio(videoId, h);
+                        mime = downloadToFile(r[0], h, tmp);
+                    } catch (Exception e) {
+                        errors.append("kaynak: ").append(e.getClass().getSimpleName())
+                              .append(" ").append(e.getMessage()).append("; ");
+                        mime = null;
+                    }
+                }
+                // 2) URL already resolved on the JS side
+                if (mime == null && fallbackUrl != null) {
+                    try {
+                        mime = downloadToFile(fallbackUrl, fallbackHeaders, tmp);
+                    } catch (Exception e) {
+                        errors.append("yedek: ").append(e.getMessage());
+                        mime = null;
+                    }
+                }
+                if (mime == null) {
+                    tmp.delete();
+                    call.reject(errors.length() > 0 ? errors.toString() : "no source");
+                    return;
+                }
                 long size = tmp.length();
                 if (size < MIN_VALID_BYTES) {
                     tmp.delete();
@@ -111,7 +220,7 @@ public class OfflineDownloaderPlugin extends Plugin {
         });
     }
 
-    private HttpURLConnection open(String url, JSObject headers, String range) throws IOException {
+    private static HttpURLConnection open(String url, JSObject headers, String range) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);
@@ -127,7 +236,7 @@ public class OfflineDownloaderPlugin extends Plugin {
     }
 
     /** Downloads in byte ranges; falls back to a single stream if the server ignores Range. */
-    private String downloadToFile(String url, JSObject headers, File dest) throws IOException {
+    static String downloadToFile(String url, JSObject headers, File dest) throws IOException {
         String mime = null;
         long total = -1;
         long written = 0;

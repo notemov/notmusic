@@ -7,7 +7,10 @@ import { resolveYouTubeId } from './api';
 // bodies as text, which corrupted every download made through JS.
 interface OfflineDownloaderPlugin {
   download(opts: {
-    url: string;
+    /** Preferred: resolved natively with NewPipeExtractor. */
+    videoId?: string;
+    /** Fallback: a URL already resolved in JS. */
+    url?: string;
     id: string;
     displayName?: string;
     headers?: Record<string, string>;
@@ -17,6 +20,12 @@ interface OfflineDownloaderPlugin {
   remove(opts: { path?: string; publicUri?: string }): Promise<void>;
 }
 const OfflineDownloader = registerPlugin<OfflineDownloaderPlugin>('OfflineDownloader');
+
+let lastDownloadError: string | null = null;
+/** Short reason for the most recent failed download (Android), for the error toast. */
+export function getLastDownloadError(): string | null {
+  return lastDownloadError;
+}
 
 const isNative = (): boolean => {
   try {
@@ -230,20 +239,44 @@ async function resolveNativeAudioDownloadUrl(track: Track): Promise<ResolvedStre
 export async function saveOfflineTrack(track: Track): Promise<boolean> {
   if (isNative()) {
     try {
-      const stream = await resolveNativeAudioDownloadUrl(track);
-      if (!stream) return false;
+      lastDownloadError = null;
+      let ytId = track.youtubeId;
+      if (!ytId) ytId = (await resolveYouTubeId(track.title, track.artist)) || undefined;
+      if (!ytId) {
+        lastDownloadError = 'şarkı YouTube\'da bulunamadı';
+        return false;
+      }
 
-      const file = await OfflineDownloader.download({
-        url: stream.url,
+      const base = {
         id: track.id,
         displayName: `${track.artist} - ${track.title}`,
-        headers: stream.headers || {},
         exportPublic: true,
-      });
+      };
+      let file: Awaited<ReturnType<OfflineDownloaderPlugin['download']>> | null = null;
+      try {
+        // Primary: native NewPipeExtractor resolves + downloads in one go.
+        file = await OfflineDownloader.download({ ...base, videoId: ytId });
+      } catch (err: any) {
+        lastDownloadError = String(err?.message || err);
+        console.warn('Native NewPipe download failed, trying JS resolvers:', err);
+        const stream = await resolveNativeAudioDownloadUrl({ ...track, youtubeId: ytId });
+        if (stream) {
+          try {
+            file = await OfflineDownloader.download({ ...base, url: stream.url, headers: stream.headers || {} });
+          } catch (err2: any) {
+            lastDownloadError = String(err2?.message || err2);
+          }
+        }
+      }
+      if (!file) return false;
 
       // Make sure the file is really there before telling the user it worked.
       const check = await OfflineDownloader.exists({ path: file.path });
-      if (!check.exists) return false;
+      if (!check.exists) {
+        lastDownloadError = 'dosya diske yazılamadı';
+        return false;
+      }
+      lastDownloadError = null;
 
       const db = await openOfflineDB();
       const previous = await idbGet(db, track.id);
@@ -272,8 +305,9 @@ export async function saveOfflineTrack(track: Track): Promise<boolean> {
         blobUrlCache.delete(track.id);
       }
       return true;
-    } catch (err) {
+    } catch (err: any) {
       console.error('Native offline download error:', err);
+      lastDownloadError = String(err?.message || err);
       return false;
     }
   }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Play, Pause, Heart, MoreHorizontal, Plus, DownloadCloud, ListPlus } from 'lucide-react';
 import { Track } from '../types';
 import { usePlayer } from '../context/PlayerContext';
-import { saveOfflineTrack } from '../services/offlineStorage';
+import { saveOfflineTrack, getLastDownloadError } from '../services/offlineStorage';
 
 interface TrackCardProps {
   track: Track;
@@ -91,7 +91,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({ track, queueContext }) => 
               setMenuPos(null);
               showToast(`"${track.title}" indiriliyor...`);
               const ok = await saveOfflineTrack(track);
-              showToast(ok ? `"${track.title}" çevrim dışı indirildi!` : `"${track.title}" indirilemedi.`);
+              showToast(ok ? `"${track.title}" çevrim dışı indirildi!` : `"${track.title}" indirilemedi${getLastDownloadError() ? `: ${getLastDownloadError()!.slice(0, 120)}` : "."}`);
             }}
             className="w-full text-left px-3 py-2 rounded-lg text-neutral-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
           >
