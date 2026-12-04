@@ -416,7 +416,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (queue.length > 0 && queueIndex >= 0) {
       const nextTracks = [queue[queueIndex + 1], queue[queueIndex + 2]].filter(Boolean);
       nextTracks.forEach(t => {
-        if (!t.youtubeId && !t.previewUrl?.startsWith('/api/download-file/')) {
+        if (!t.youtubeId && !t.previewUrl?.startsWith('/api/download-file/') && !t.previewUrl?.includes('/_capacitor_file_/')) {
           resolveYouTubeId(t.title, t.artist).then(ytId => {
             if (ytId) {
               setQueue(prev => prev.map(item => item.id === t.id ? { ...item, youtubeId: ytId } : item));
@@ -508,7 +508,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ].slice(0, 100));
 
     // Offline downloaded MP3 / IndexedDB Blob playback path (local file, no internet needed)
-    if (track.previewUrl?.startsWith('/api/download-file/') || track.previewUrl?.startsWith('blob:')) {
+    if (track.previewUrl?.startsWith('/api/download-file/') || track.previewUrl?.startsWith('blob:') || track.previewUrl?.includes('/_capacitor_file_/')) {
       if (ytPlayerRef.current && typeof ytPlayerRef.current.stopVideo === 'function') {
         try { ytPlayerRef.current.stopVideo(); } catch {}
       }

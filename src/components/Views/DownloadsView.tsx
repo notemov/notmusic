@@ -9,12 +9,13 @@ import {
   CheckCircle,
   FileDown
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { usePlayer } from '../../context/PlayerContext';
 import { getOfflineTracks, deleteOfflineTrack, getOfflineAudioUrl } from '../../services/offlineStorage';
 import { Track } from '../../types';
 
 export const DownloadsView: React.FC = () => {
-  const { playTrack, currentTrack } = usePlayer();
+  const { playTrack, currentTrack, showToast } = usePlayer();
   const [offlineList, setOfflineList] = useState<{ track: Track; downloadedAt: string; sizeBytes: number; audioUrl: string }[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -51,6 +52,11 @@ export const DownloadsView: React.FC = () => {
   };
 
   const handleExportFile = (item: { track: Track; audioUrl?: string }) => {
+    if (Capacitor.isNativePlatform()) {
+      // Android WebView ignores <a download>; the native downloader already copied the file.
+      showToast('Dosya telefonda Müzik > NotMusic klasörüne kaydedildi.');
+      return;
+    }
     const audioUrl = item.audioUrl || `/api/download-file/${item.track.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp3`;
     const a = document.createElement('a');
     a.href = audioUrl;

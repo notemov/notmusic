@@ -1,6 +1,22 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Track } from '../types';
 import { resolveYouTubeId } from './api';
+
+// Native downloader (android/.../OfflineDownloaderPlugin.java). Audio is written to
+// disk on the Java side because CapacitorHttp's patched fetch() returns binary
+// bodies as text, which corrupted every download made through JS.
+interface OfflineDownloaderPlugin {
+  download(opts: {
+    url: string;
+    id: string;
+    displayName?: string;
+    headers?: Record<string, string>;
+    exportPublic?: boolean;
+  }): Promise<{ path: string; size: number; mimeType: string; publicUri?: string }>;
+  exists(opts: { path: string }): Promise<{ exists: boolean; size: number }>;
+  remove(opts: { path?: string; publicUri?: string }): Promise<void>;
+}
+const OfflineDownloader = registerPlugin<OfflineDownloaderPlugin>('OfflineDownloader');
 
 const isNative = (): boolean => {
   try {
@@ -26,9 +42,59 @@ const blobUrlCache = new Map<string, string>();
 interface StoredOfflineRecord {
   id: string;
   track: Track;
-  blob: Blob;
+  /** Native file path (current format). */
+  filePath?: string;
+  /** Copy in Music/NotMusic, so delete can clean it up too. */
+  publicUri?: string;
+  /** Legacy format: older builds stored a (usually corrupt) Blob here. */
+  blob?: Blob;
   sizeBytes: number;
   downloadedAt: string;
+}
+
+function recordAudioUrl(rec: StoredOfflineRecord): string | null {
+  if (rec.filePath) return Capacitor.convertFileSrc(`file://${rec.filePath}`);
+  if (rec.blob) return getOrCreateBlobUrl(rec.id, rec.blob);
+  return null;
+}
+
+async function idbGetAll(db: IDBDatabase): Promise<StoredOfflineRecord[]> {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve((req.result || []) as StoredOfflineRecord[]);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(db: IDBDatabase, id: string): Promise<StoredOfflineRecord | undefined> {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result as StoredOfflineRecord | undefined);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDelete(db: IDBDatabase, id: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/** A record only counts as downloaded if its file is really on disk. */
+async function isRecordValid(rec: StoredOfflineRecord): Promise<boolean> {
+  if (rec.filePath) {
+    try {
+      const { exists } = await OfflineDownloader.exists({ path: rec.filePath });
+      return exists;
+    } catch {
+      return false;
+    }
+  }
+  // Legacy blob records were written through the broken fetch path and don't play.
+  return false;
 }
 
 function openOfflineDB(): Promise<IDBDatabase> {
@@ -167,23 +233,29 @@ export async function saveOfflineTrack(track: Track): Promise<boolean> {
       const stream = await resolveNativeAudioDownloadUrl(track);
       if (!stream) return false;
 
-      const audioRes = await fetch(stream.url, {
+      const file = await OfflineDownloader.download({
+        url: stream.url,
+        id: track.id,
+        displayName: `${track.artist} - ${track.title}`,
         headers: stream.headers || {},
+        exportPublic: true,
       });
-      if (!audioRes.ok) return false;
 
-      const buf = await audioRes.arrayBuffer();
-      if (!buf || buf.byteLength < 100 * 1024) return false;
-
-      const contentType = audioRes.headers.get('content-type') || 'audio/mp4';
-      const blob = new Blob([buf], { type: contentType });
+      // Make sure the file is really there before telling the user it worked.
+      const check = await OfflineDownloader.exists({ path: file.path });
+      if (!check.exists) return false;
 
       const db = await openOfflineDB();
+      const previous = await idbGet(db, track.id);
+      if (previous?.publicUri && previous.publicUri !== file.publicUri) {
+        OfflineDownloader.remove({ publicUri: previous.publicUri }).catch(() => {});
+      }
       const record: StoredOfflineRecord = {
         id: track.id,
         track: { ...track },
-        blob,
-        sizeBytes: buf.byteLength,
+        filePath: file.path,
+        publicUri: file.publicUri,
+        sizeBytes: check.size,
         downloadedAt: new Date().toISOString(),
       };
 
@@ -194,7 +266,11 @@ export async function saveOfflineTrack(track: Track): Promise<boolean> {
         tx.onerror = () => reject(tx.error);
       });
 
-      getOrCreateBlobUrl(track.id, blob);
+      const old = blobUrlCache.get(track.id);
+      if (old) {
+        URL.revokeObjectURL(old);
+        blobUrlCache.delete(track.id);
+      }
       return true;
     } catch (err) {
       console.error('Native offline download error:', err);
@@ -220,16 +296,26 @@ export async function getOfflineTracks(): Promise<{ track: Track; downloadedAt: 
   if (isNative()) {
     try {
       const db = await openOfflineDB();
-      const records = await new Promise<StoredOfflineRecord[]>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve((req.result || []) as StoredOfflineRecord[]);
-        req.onerror = () => reject(req.error);
-      });
+      const all = await idbGetAll(db);
+      const checks = await Promise.all(all.map(isRecordValid));
+      const records: StoredOfflineRecord[] = [];
+      for (let i = 0; i < all.length; i++) {
+        if (checks[i]) {
+          records.push(all[i]);
+        } else {
+          // Missing/corrupt file: drop the entry so the list never shows a fake download.
+          await idbDelete(db, all[i].id).catch(() => {});
+          const stale = blobUrlCache.get(all[i].id);
+          if (stale) {
+            URL.revokeObjectURL(stale);
+            blobUrlCache.delete(all[i].id);
+          }
+        }
+      }
       return records
         .sort((a, b) => new Date(b.downloadedAt).getTime() - new Date(a.downloadedAt).getTime())
         .map(rec => {
-          const audioUrl = getOrCreateBlobUrl(rec.id, rec.blob);
+          const audioUrl = recordAudioUrl(rec) as string;
           return {
             track: { ...rec.track, previewUrl: audioUrl },
             downloadedAt: rec.downloadedAt,
@@ -256,16 +342,14 @@ export async function getOfflineTracks(): Promise<{ track: Track; downloadedAt: 
 export async function getOfflineAudioUrl(trackId: string): Promise<string | null> {
   if (isNative()) {
     try {
-      const cached = blobUrlCache.get(trackId);
-      if (cached) return cached;
       const db = await openOfflineDB();
-      const rec = await new Promise<StoredOfflineRecord | undefined>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(trackId);
-        req.onsuccess = () => resolve(req.result as StoredOfflineRecord | undefined);
-        req.onerror = () => reject(req.error);
-      });
-      return rec ? getOrCreateBlobUrl(rec.id, rec.blob) : null;
+      const rec = await idbGet(db, trackId);
+      if (!rec) return null;
+      if (!(await isRecordValid(rec))) {
+        await idbDelete(db, trackId).catch(() => {});
+        return null;
+      }
+      return recordAudioUrl(rec);
     } catch {
       return null;
     }
@@ -302,12 +386,11 @@ export async function deleteOfflineTrack(trackId: string): Promise<boolean> {
         blobUrlCache.delete(trackId);
       }
       const db = await openOfflineDB();
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(trackId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+      const rec = await idbGet(db, trackId);
+      if (rec?.filePath || rec?.publicUri) {
+        await OfflineDownloader.remove({ path: rec.filePath, publicUri: rec.publicUri }).catch(() => {});
+      }
+      await idbDelete(db, trackId);
       return true;
     } catch {
       return false;
